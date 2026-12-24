@@ -12,6 +12,9 @@ LOCAL_CAMERA_SIZE = (1280, 720)     # can be changed with --res 1920x1080
 LOCAL_CAMERA_FPS = 30
 UI_HEIGHT = 720                     # window height (video + angle panel, --vis)
 
+# States of the main loop. The dashboard colours and the session logs use the same names.
+DISARMED, SYNC, ARMED = "DISARMED", "SYNC", "ARMED"
+
 MIRROR = True                       # your right arm moves the robot's left arm
 
 # Sending to the robot. set_servos_angles accepts a runtime of 200 to 4000 ms,
@@ -22,11 +25,13 @@ FIRST_MOVE_RUNTIME_MS = 1500        # first move after arming: slow
 DEADBAND_DEG = 3.0                  # do not send smaller changes
 MAX_STEP_DEG = 15.0                 # maximum change per command
 ONE_EURO_MIN_CUTOFF = 2.5           # One Euro angle smoothing: lower = smoother but laggier
-ONE_EURO_BETA = 0.7              
+ONE_EURO_BETA = 0.7                 # higher = less lag when moving fast
 
 # Safety
+LOW_BATTERY_PERCENT = 20            # below this, warn at startup
 MIN_VISIBILITY = 0.5                # minimum visibility of shoulders/elbows/wrists
-LOST_TIMEOUT_S = 2.0                # person not seen for this long -> robot to home and disarm
+LOST_TIMEOUT_S = 2.0                # person (or video) lost for this long -> robot to home and disarm
+HTTP_TIMEOUT_S = 3.0                # YanAPI sets no timeout: without one, a Wi-Fi drop blocks forever
 ARM_SERVOS = [
     "RightShoulderRoll", "RightShoulderFlex", "RightElbowFlex",
     "LeftShoulderRoll", "LeftShoulderFlex", "LeftElbowFlex",
@@ -37,12 +42,12 @@ ARM_SERVOS = [
 # which barely sees movements towards the camera. See rebuild_arms in retarget.py.
 DEPTH_FROM_2D = True
 
-GESTURE_HOLD_S = 1.0               # a gesture must be held this long to trigger
+GESTURE_HOLD_S = 1.0                # a gesture must be held this long to trigger
 # Gestures only on 1 out of every N frames (the last result is reused). The recognizer costs 12-20 ms;
 # with it every frame took over 33 ms, so with a 30 fps camera only every other frame was processed.
 GESTURE_EVERY_N_FRAMES = 3
 
-ROBOT_VOL = 100
+ROBOT_VOL = 40                      # robot speaker volume (0-100)
 MUSIC_CHECK_S = 5.0                 # --music: how often to check whether the robot is still playing
 
 # Home sync (arms in a T-pose, elbows straight): when arming, the robot goes to home and waits for
@@ -61,7 +66,7 @@ HOME_RUNTIME_MS = 1500              # slow move to home
 # min/max: within the manufacturer's 0-180. At rest ShoulderFlex is at 140 (right) and 40 (left):
 #        going past those values may push the arm against the body.
 CALIB = {
-    "RightShoulderRoll": {"human": "pitch",     "home": 90, "sign": -1, "min": 10, "max":170},
+    "RightShoulderRoll": {"human": "pitch",     "home": 90, "sign": -1, "min": 10, "max": 170},
     "RightShoulderFlex": {"human": "abduction", "home": 90, "sign": -1, "min": 20, "max": 170},
     "RightElbowFlex":    {"human": "elbow",     "home": 90, "sign": -1, "min": 20, "max": 180},
     "LeftShoulderRoll":  {"human": "pitch",     "home": 90, "sign": +1, "min": 10, "max": 170},

@@ -5,7 +5,7 @@ joy_node:
     deadzone: 0.1
     autorepeat_rate: 20.0     # keep publishing while the stick is held
 
-teleop_twist_joy_node:        # same as /opt/ros/humble/.../xbox.config.yaml, with corrected comments
+teleop_twist_joy_node:
   ros__parameters:
     axis_linear:              # left stick vertical -> forwards/backwards
       x: 1
@@ -17,19 +17,32 @@ teleop_twist_joy_node:        # same as /opt/ros/humble/.../xbox.config.yaml, wi
       yaw: 0
     scale_angular:
       yaw: 0.4
+    scale_angular_turbo:
+      yaw: 1.0
     enable_button: 2          # X: hold it to walk (dead man's switch)
     enable_turbo_button: 5    # RB: hold instead of X for the turbo scale
 
 yanshee_driver:
   ros__parameters:
-    robot_ip: "192.168.1.62"
-    dry_run: false
-    linear_full_scale: 0.7    # = scale_linear.x: full stick -> speed 5 (turbo saturates at 5 too)
-    angular_full_scale: 0.4   # = scale_angular.yaw
+    linear_full_scale: 1.5    # = scale_linear_turbo.x: turbo reaches speed 5, X alone about 2
+    angular_full_scale: 1.0   # = scale_angular_turbo.yaw
     max_speed: 5              # gait API range is [-5, 5]; lower it for the first tests
     invert_v: false           # flip if pushing the stick forwards walks backwards
     invert_h: false           # flip if the sidestep goes the wrong way
     gait_period: 1
+    gait_steps: 0             # 0 = walk until told to stop, even if the Wi-Fi drops. > 0: the robot stops
+                              # by itself after that many steps unless the command is repeated
+    gait_refresh: 1.0         # with gait_steps > 0: repeat the command every this many seconds
     cmd_timeout: 0.5          # no /cmd_vel for this long (e.g. controller lost) -> stop walking
+    http_timeout: 2.0         # s
     rate_hz: 5.0
     motion_speed: "normal"    # very slow, slow, normal, fast, very fast
+    arm_speed: 120.0          # deg/s, for arm_command
+    state_period: 1.0         # joint_states, s (0 = off). Each reading takes ~100 ms
+    battery_period: 30.0      # battery_state, s (0 = off)
+
+gamepad_arms:
+  ros__parameters:
+    enable_button: 4          # LB: hold it to pose the arms
+    shoulder_range: 80.0      # deg from the T-pose with the stick fully pushed
+    elbow_range: 90.0         # deg with the trigger fully pressed

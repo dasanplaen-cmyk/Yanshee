@@ -21,7 +21,7 @@ Human angle convention (degrees), per arm:
   The abduction is computed afterwards, as the one that best points the arm given that pitch: it is
   continuous and matches the exact one when the pitch is exact.
 
-Arm depth (rebuild_arms): MediaPipe's z barely sees movements towards the camera (in sesion1.csv,
+Arm depth (rebuild_arms): MediaPipe's z barely sees movements towards the camera (in session1.csv,
 bending the elbow forwards gave 7..29 deg with the forearm shortened to 10% in the image). After
 syncing in a T-pose the full 2D length of upper arm and forearm is known, and the depth of each
 segment comes from how much it is shortened in the image: sqrt(1 - r^2). Only the sign (towards or
@@ -141,7 +141,7 @@ def arm_angles(pts: np.ndarray, side: str, prev: Optional[ArmAngles] = None) -> 
     abduction = float(np.degrees(np.arctan2(u_out, -np.cos(t) * u_up + np.sin(t) * u_fwd)))
     if abduction < -90.0:
         # Arm past the vertical above the head: 181 deg, not -179 (otherwise, with the arm up it
-        # jumped between -179 and 177 and the servo went end to end; sesion3.csv)
+        # jumped between -179 and 177 and the servo went end to end; session3.csv)
         abduction += 360.0
 
     # Elbow: magnitude of the upper arm-forearm angle, and sign depending on which side of the robot's
@@ -218,7 +218,7 @@ def rebuild_arms(world: np.ndarray, img: np.ndarray, full_lengths: dict, dz: Opt
     the depth (the larger of the two) with the upper arm's sign. Without this, with the arm forwards or
     backwards the upper arm did not seem to shorten (MediaPipe moves the shoulder point, and with the arm
     down it looks ~1.2x longer than in the T-pose) while the forearm did: the elbow came out bent +-70
-    deg with a straight arm (sesion2.csv).
+    deg with a straight arm (session2.csv).
 
     world: (33, 3) pose_world_landmarks (x right, y down, z away from the camera).
     img:   (33, 2) pose_landmarks in pixels.
@@ -246,7 +246,7 @@ def rebuild_arms(world: np.ndarray, img: np.ndarray, full_lengths: dict, dz: Opt
             shared = max(fu, ff)
             segs[0][2] = fu + k * (shared - fu)
             segs[1][2] = ff + k * (shared - ff)
-            # Same depth direction for both: the upper arm's. The hand's is biased (in sesion3.csv
+            # Same depth direction for both: the upper arm's. The hand's is biased (in session3.csv
             # MediaPipe puts it ~13 cm in front of the elbow with the arm hanging straight) and, when
             # summed, it turned an arm pointing backwards into one pointing forwards.
             segs[0][3] = segs[1][3] = zu or 1.0

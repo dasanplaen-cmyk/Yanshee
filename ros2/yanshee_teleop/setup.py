@@ -6,7 +6,7 @@ package_name = "yanshee_teleop"
 
 setup(
     name=package_name,
-    version="0.1.0",
+    version="0.2.0",
     packages=[package_name],
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package_name]),
@@ -16,7 +16,12 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    description="Drive a UBTECH Yanshee with an Xbox controller over ROS 2",
+    description="ROS 2 driver and teleoperation nodes for the UBTECH Yanshee",
     license="MIT",
-    entry_points={"console_scripts": ["driver = yanshee_teleop.driver:main"]},
+    tests_require=["pytest"],
+    entry_points={"console_scripts": [
+        "driver = yanshee_teleop.driver:main",
+        "gamepad_arms = yanshee_teleop.gamepad_arms:main",
+        # arm_mirror needs MediaPipe: it is started with the project's venv, see mirror.launch.py
+    ]},
 )

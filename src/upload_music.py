@@ -1,53 +1,58 @@
 """Upload the songs in music/ to the robot (only the ones it does not have yet), for --music.
 
-  python src/upload_music.py [--ip IP]
+  python src/upload_music.py [--ip IP] [--play SONG.mp3]
 """
 import argparse
 import os
 import sys
 import time
 
-# YanAPI.py and lib_ukit/ live in the project root, not in src/
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+import config as C
+from robot import MUSIC_DIR, local_songs
+from yanapi_loader import load_yanapi
 
-import YanAPI as yan  # noqa: E402
-import config as C  # noqa: E402
-
-VOLUME = 30
-TIME_SEC = 10
+UPLOAD_TIMEOUT_S = 60.0  # a song takes several seconds over Wi-Fi
 
 
-def upload_new_songs(music_dir: str):
-    song_list = [i['name'] for i in yan.get_media_music_list()['data']['music']]
-    new_songs = []
-    for song in sorted(os.listdir(music_dir)):
-        if song not in song_list:
-            new_songs.append(song)
-            yan.upload_media_music(os.path.join(music_dir, song))
-    print(f"Uploaded songs: {', '.join(new_songs)}" if new_songs else "No new songs to upload")
+def upload_new_songs(api, music_dir=MUSIC_DIR):
+    """Return (uploaded, failed) song names."""
+    res = api.get_media_music_list()
+    if res.get("code") != 0:
+        raise RuntimeError(f"could not read the robot's song list: {res}")
+    on_robot = {song["name"] for song in res["data"]["music"]}
+    uploaded, failed = [], []
+    for song in local_songs(music_dir):
+        if song in on_robot:
+            continue
+        res = api.upload_media_music(os.path.join(music_dir, song))
+        (uploaded if res.get("code") == 0 else failed).append(song)
+    return uploaded, failed
 
 
-def play_song(music_file, time_sec):
-    """Play one song for `time_sec` seconds (to try the volume)."""
+def play_song(api, song, seconds):
+    """Play one song for `seconds` seconds (to try the volume)."""
     try:
-        yan.set_robot_volume_value(VOLUME)
-        print(yan.start_play_music(music_file))
-        time.sleep(time_sec)
+        api.set_robot_volume_value(C.ROBOT_VOL)
+        print(api.start_play_music(song))
+        time.sleep(seconds)
     finally:
-        yan.stop_play_music()
-        print('Music stopped')
+        api.stop_play_music()
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ip", default=C.ROBOT_IP)
+    ap.add_argument("--play", metavar="SONG", help="also play this song for 10 s, to try the volume")
     args = ap.parse_args()
-    yan.yan_api_init(args.ip)
-    upload_new_songs(os.path.join(ROOT, "music"))
-
-    # play_song("PartyRock.mp3", TIME_SEC)
+    if not local_songs():
+        sys.exit(f"No .mp3 or .wav files in {MUSIC_DIR}")
+    api = load_yanapi(args.ip, UPLOAD_TIMEOUT_S)
+    uploaded, failed = upload_new_songs(api)
+    print(f"Uploaded songs: {', '.join(uploaded)}" if uploaded else "No new songs uploaded")
+    if args.play:
+        play_song(api, args.play, 10)
+    if failed:
+        sys.exit(f"Failed to upload: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

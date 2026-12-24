@@ -5,8 +5,8 @@ from lib_ukit import header_pb2
 import binascii
 import re
 
-'''本python库用于yanshee机器人控制uKit2.0主控广播消息格式的封装，遵循《优必选智能传感器协议》
-   包括使用google protobuf封装格式和crc8校验等方法技术，欢迎使用。
+'''Packs the broadcast messages with which Yanshee controls the uKit 2.0 main board, following the "UBTECH smart sensor protocol".
+   It uses the Google protobuf format and a CRC-8 check.
 '''
 def crc8_data(msg):
     poly = 0x07
@@ -43,7 +43,7 @@ def lib_send_data_to_uKit(msg):
     data_raw = data_pb2.d2c2700_intelligent_dev_wifi_send_boardcast_msg_ph()
     data_raw.name = "BMSG"
     data_raw.value = msg
-    # 序列化
+    # serialise
     data_pb = data_raw.SerializeToString()
     header_raw = header_pb2.Header()
     header_raw.dev = 2
@@ -51,7 +51,7 @@ def lib_send_data_to_uKit(msg):
     header_raw.id = 0
     header_raw.dataLen = len(data_pb)
     header_raw.attr = header_pb2.Header.PUSH
-    # 序列化
+    # serialise
     header_pb = header_raw.SerializeToString()
     header_hex = binascii.hexlify(header_pb)
     data_hex = binascii.hexlify(data_pb)
@@ -63,24 +63,24 @@ def lib_send_data_to_uKit(msg):
     return data_msg
 
 def lib_get_msg_from_uKit(msg):
-    #数据预处理
+    # preprocess the data
     msg_list = re.findall(r'.{2}', msg)
     if(len(msg_list) > 0):
         if msg_list[0] == 'db'or msg_list[0] == 'DB':
             header_hex = ''.join(msg_list[2:11])
             header_crc = crc8_data(header_hex.encode())
-            #检验帧头crc8是否正确
+            # check the CRC-8 of the header
             if header_crc[2:] == msg_list[11]:
                 data_hex = ''.join(msg_list[12:-1])
                 data_crc = crc8_data(data_hex.encode())
-                #检验数据部分crc8是否正确
+                # check the CRC-8 of the data
                 if data_crc[2:] == msg_list[-1]:
                     data_pb = binascii.unhexlify(data_hex.encode())
                     data_raw = data_pb2.d2c2700_intelligent_dev_wifi_send_boardcast_msg_ph()
-                    # 反序列化
+                    # deserialise
                     data_raw.ParseFromString(data_pb)
                     name = data_raw.name
-                    #获取接收到的字符串
+                    # string received
                     value = data_raw.value
                     return value
     return ""

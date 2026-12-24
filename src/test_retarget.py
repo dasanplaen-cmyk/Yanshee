@@ -219,7 +219,7 @@ def test_home_sync_one_arm_ignores_the_other():
 
 
 def test_servo_starting_inside_deadband_still_moves_later():
-    # Real bug from sesion1.csv: when arming, robot and person are at home (difference < deadband);
+    # Real bug from session1.csv: when arming, robot and person are at home (difference < deadband);
     # that servo was not sent and then took its own target as reference -> it never moved.
     s = JointSmoother(deadband_deg=3, max_step_deg=25, min_cutoff=1.0, beta=0.0)
     assert s.next_command({"Elbow": 91}, {"Elbow": 90}) == {}   # first frame: within the deadband
@@ -235,7 +235,7 @@ def test_servo_without_known_position_is_not_commanded():
 def camera_views(pts, px_per_m=400.0):
     """What MediaPipe returns for a pose: the image (projection, in pixels) is correct, but in world,
     when a forearm points at the camera, it leaves it almost aligned with the upper arm ("straight"
-    elbow) keeping its length and the sign of its depth, as in sesion1.csv."""
+    elbow) keeping its length and the sign of its depth, as in session1.csv."""
     img = pts[:, :2] * px_per_m
     world = pts.copy()
     for sh, el, wr in (ARM_CHAINS["left"], ARM_CHAINS["right"]):
@@ -292,7 +292,7 @@ def test_elbow_sign_held_when_bending_towards_camera():
 
 
 def test_sender_keeps_servos_from_earlier_frames():
-    # Bug from sesion2.csv: the pending command was replaced and servos not yet sent were lost
+    # Bug from session2.csv: the pending command was replaced and servos not yet sent were lost
     from robot import CommandSender
     s = CommandSender(robot=None, hz=5)
     s.submit({"Flex": 100}, 200)
@@ -302,7 +302,7 @@ def test_sender_keeps_servos_from_earlier_frames():
 
 
 def test_straight_arm_backwards_keeps_elbow_straight():
-    # sesion2.csv: straight arm backwards; in the image the upper arm barely shortens (its T-pose
+    # session2.csv: straight arm backwards; in the image the upper arm barely shortens (its T-pose
     # reference is short) while the forearm does. Without the "aligned in 2D" rule the elbow came out ~70 deg.
     lengths = segment_lengths(camera_views(HOME)[1])
     lengths = {s: (0.8 * u, f) for s, (u, f) in lengths.items()}  # upper arm reference too short
@@ -334,7 +334,7 @@ def test_depth_sign_ignores_outliers_and_needs_evidence_to_flip():
 
 
 def test_straight_arm_uses_upper_arm_depth_sign():
-    # sesion3.csv: straight arm backwards, but MediaPipe puts the hand in front of the elbow.
+    # session3.csv: straight arm backwards, but MediaPipe puts the hand in front of the elbow.
     # The shared sign must be the upper arm's (backwards), not the sum with the hand.
     lengths = segment_lengths(camera_views(HOME)[1])
     back = _unit(DOWN - 0.6 * FWD)
