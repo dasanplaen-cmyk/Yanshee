@@ -158,3 +158,54 @@ def test_shutdown_stops_the_gait(rig):
     w.step()
     w.shutdown()
     assert api.names()[-1] == "exit_motion_gait"
+
+
+def test_shutdown_leaves_the_arms_at_rest(rig):
+    api, clock, make = rig
+    w = make()
+    w.command_arms({"LeftElbowFlex": 120})
+    w.step()
+    w.shutdown()
+    assert api.names() == ["set_servos_angles", "start_play_motion"]
+    assert api.calls[-1][2]["name"] == "reset"
+
+
+def test_shutdown_stops_the_gait_before_the_rest_pose(rig):
+    api, clock, make = rig
+    w = make()
+    w.command_arms({"LeftElbowFlex": 120})
+    w.step()
+    w.set_velocity(2, 0)
+    w.step()
+    w.shutdown()
+    assert api.names()[-2:] == ["exit_motion_gait", "start_play_motion"]
+
+
+def test_shutdown_retries_the_rest_pose(rig):
+    api, clock, make = rig
+    w = make()
+    w.command_arms({"LeftElbowFlex": 120})
+    w.step()
+    api.fail["start_play_motion"] = [ConnectionError("Wi-Fi")]
+    w.shutdown()
+    assert api.names()[-2:] == ["start_play_motion"] * 2
+
+
+def test_shutdown_does_not_move_a_robot_already_at_rest(rig):
+    api, clock, make = rig
+    w = make()
+    w.command_arms({"LeftElbowFlex": 120})
+    w.step()
+    w.play_motion("reset")
+    w.step()
+    calls = len(api.calls)
+    w.shutdown()
+    assert len(api.calls) == calls
+
+
+def test_shutdown_completes_a_pending_emergency_stop(rig):
+    api, clock, make = rig
+    w = make()
+    w.emergency_stop()
+    w.shutdown()
+    assert api.names() == ["exit_motion_gait", "stop_play_motion", "start_play_motion"]

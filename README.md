@@ -18,7 +18,7 @@ program that works without it.
 | Ubuntu | ROS 2 | Python | Status |
 |---|---|---|---|
 | 24.04 | Jazzy | 3.12 | Latest changes built and tested here |
-| 22.04 | Humble | 3.10 | Supported. The latest changes have not been run on it yet |
+| 22.04 | Humble | 3.10 | Latest changes built and tested, in a `ros:humble` container |
 | Others | Kilted, Rolling... | - | Not tested |
 
 ## Features
@@ -242,6 +242,8 @@ integer speeds in [-5, 5] and has no turn rate, so the stick's horizontal axis b
 | `joint_states` (pub) | `sensor_msgs/JointState` | Measured arm angles, only while standing still |
 | `battery_state` (pub) | `sensor_msgs/BatteryState` | Every `battery_period` seconds |
 | `~/emergency_stop`, `~/rest` | `std_srvs/Trigger` | Same as Back and Start |
+
+When the driver closes it stops the gait and, if it had moved the arms, sends the robot to its rest pose.
 
 `arm_command` is clipped to the limits in `CALIB` and its speed is limited to `arm_speed`. The
 parameters (speeds, `invert_v`/`invert_h`, ...) are in `ros2/yanshee_teleop/config/xbox.yaml`.

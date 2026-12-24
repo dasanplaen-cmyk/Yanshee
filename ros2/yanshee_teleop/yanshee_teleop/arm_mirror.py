@@ -61,7 +61,7 @@ class RosRobot(Node):
         done = threading.Event()
         self.rest_client.call_async(Trigger.Request()).add_done_callback(lambda _: done.set())
         if not done.wait(3.0):
-            raise TimeoutError("the driver did not answer")
+            raise TimeoutError("no answer from the driver. If it is closing too (Ctrl+C), it does it itself")
 
 
 def spin(node):

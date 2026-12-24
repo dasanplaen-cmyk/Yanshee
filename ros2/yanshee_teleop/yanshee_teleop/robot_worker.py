@@ -72,6 +72,7 @@ class RobotWorker(threading.Thread):
         self._stop_pending = False
         self.walking, self._gait_t = (0, 0), 0.0  # what the robot was last told, and when
         self._arm_angles = {}  # last known {servo: deg}
+        self._arms_moved = False  # by command_arms, since the last rest pose
         self._next_state = self._next_battery = 0.0
 
     # ---------- called from other threads: they return immediately ----------
@@ -164,6 +165,7 @@ class RobotWorker(threading.Thread):
                 self.log.warning(str(e))
         with self._lock:
             self._stop_pending = False
+        self._arms_moved = False
         self.log.warning("emergency stop done: gait off, motions stopped, rest pose")
 
     def _update_gait(self, target, now):
@@ -194,6 +196,8 @@ class RobotWorker(threading.Thread):
             return
         self.log.info(f"motion: {name} {direction}".strip())
         self._call("start_play_motion", name=name, direction=direction, speed=self.motion_speed)
+        if name == "reset":
+            self._arms_moved = False
 
     def _send_arms(self):
         with self._lock:
@@ -207,6 +211,7 @@ class RobotWorker(threading.Thread):
         # Time for the longest move at the maximum speed. Unknown starting point: the worst case
         travel = max(abs(a - self._arm_angles[n]) if n in self._arm_angles else 180.0 for n, a in cmd.items())
         runtime = int(max(RUNTIME_MIN_MS, min(RUNTIME_MAX_MS, 1000.0 * travel / self.arm_speed)))
+        self._arms_moved = True  # before the request: if it times out they may have moved anyway
         self._call("set_servos_angles", cmd, runtime)
         self._arm_angles.update(cmd)
 
@@ -228,15 +233,23 @@ class RobotWorker(threading.Thread):
                 self.on_battery(data)
 
     def shutdown(self):
-        """Stop the thread and, if the robot was walking, the gait."""
+        """Stop the thread, then the gait if the robot was walking, and leave the arms at rest.
+
+        The rest pose is sent from here because Ctrl+C on a launch file closes all the nodes at once:
+        the one that moved the arms can no longer ask for it.
+        """
         self._halt.set()
         self._wake.set()
         if self.is_alive():
             self.join(timeout=5.0)
         for _ in range(3):
-            if self.walking == (0, 0):
-                return
             try:
-                self._stop_gait()
+                if self.walking != (0, 0):
+                    self._stop_gait()
+                if self._stop_pending:
+                    self._do_emergency_stop()
+                elif self._arms_moved:
+                    self._play("reset", "")
+                return
             except Exception as e:
-                self.log.error(f"could not stop the gait on exit: {e}")
+                self.log.error(f"could not stop the robot on exit: {e}")
