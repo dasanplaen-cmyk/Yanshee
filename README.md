@@ -8,6 +8,19 @@ By default it works as a mirror: your right arm moves the robot's left arm.
 Hand gestures arm/disarm the robot, an optional panel shows the video together with every servo
 angle, and every session can be recorded to CSV to analyse detection and filtering offline.
 
+> **The latest changes have only been tested in simulation**: the ROS 2 nodes, the arm control and the
+> new timeouts ran with `dry_run` and automated tests, not on a real Yanshee. Start with `--dry-run` or
+> `dry_run:=true`, which log the commands instead of moving the robot.
+
+**Do I need ROS 2?** Only for the Xbox controller and the ROS nodes. The camera mirror is a plain Python
+program that works without it.
+
+| Ubuntu | ROS 2 | Python | Status |
+|---|---|---|---|
+| 24.04 | Jazzy | 3.12 | Latest changes built and tested here |
+| 22.04 | Humble | 3.10 | Supported. The latest changes have not been run on it yet |
+| Others | Kilted, Rolling... | - | Not tested |
+
 ## Features
 
 - Pose detection with MediaPipe Pose Landmarker (Tasks API, VIDEO mode) on the PC, not on the robot.
@@ -60,8 +73,9 @@ angle, and every session can be recorded to CSV to analyse detection and filteri
 ## Setup
 
 ```bash
-git clone https://github.com/dasanplaen-cmyk/Yanshee.git
-cd Yanshee
+sudo apt install -y git wget python3-venv
+git clone https://github.com/dasanplaen-cmyk/Yanshee.git ~/Yanshee
+cd ~/Yanshee
 
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
@@ -146,7 +160,7 @@ The volume is `ROBOT_VOL` in `config.py`. `music/` is not part of the repo.
 
 ## ROS 2
 
-`ros2/yanshee_teleop` works on ROS 2 Humble and Jazzy. All the nodes command the robot through a single
+`ros2/yanshee_teleop` is the same for ROS 2 Humble and Jazzy. All the nodes command the robot through a single
 driver, which is the only one that talks to its REST API:
 
 ```
@@ -156,13 +170,40 @@ driver, which is the only one that talks to its REST API:
  camera ------------> arm_mirror ------/arm_command-->
 ```
 
-```bash
-sudo apt install ros-$ROS_DISTRO-joy ros-$ROS_DISTRO-teleop-twist-joy
-source /opt/ros/$ROS_DISTRO/setup.bash
-export YANSHEE_ROOT=$PWD                              # repo root, if it is not ~/Yanshee
-colcon build --base-paths ros2 --symlink-install     # from the repo root
-source install/setup.bash
+### Install and build
 
+If you do not have ROS 2 yet, follow the official guide:
+[Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) for Ubuntu 22.04,
+[Jazzy](https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html) for Ubuntu 24.04.
+
+Open a **new terminal without the venv** (run `deactivate` if the prompt starts with `(venv)`) and source
+the line of your version:
+
+```bash
+source /opt/ros/humble/setup.bash   # Ubuntu 22.04
+source /opt/ros/jazzy/setup.bash    # Ubuntu 24.04
+```
+
+From here on the commands are the same for both:
+
+```bash
+sudo apt install -y python3-colcon-common-extensions python3-rosdep
+sudo rosdep init      # only the first time on this computer; it is fine if it says it already exists
+rosdep update
+
+cd ~/Yanshee
+rosdep install --from-paths ros2 --ignore-src -y     # joy, teleop_twist_joy, requests
+colcon build --base-paths ros2 --symlink-install
+source install/setup.bash
+```
+
+If you cloned the repo somewhere else, also run `export YANSHEE_ROOT=/path/to/Yanshee`. Every new terminal
+needs both `source` lines: the one of ROS and `source ~/Yanshee/install/setup.bash`. After changing ROS
+version, delete `build`, `install` and `log` and build again.
+
+### Run
+
+```bash
 # Xbox controller. First with dry_run: it only logs what it would send
 ros2 launch yanshee_teleop teleop.launch.py dry_run:=true
 ros2 launch yanshee_teleop teleop.launch.py robot_ip:=192.168.1.62
@@ -170,7 +211,7 @@ ros2 launch yanshee_teleop teleop.launch.py robot_ip:=192.168.1.62
 # Camera mirror (needs the venv from Setup)
 ros2 launch yanshee_teleop mirror.launch.py source:=0 robot_ip:=192.168.1.62
 
-# Both at the same time: walk with the controller while the camera moves the arms
+# Both at the same time, each in its own terminal: walk with the controller while the camera moves the arms
 ros2 launch yanshee_teleop teleop.launch.py robot_ip:=192.168.1.62
 ros2 launch yanshee_teleop mirror.launch.py source:=0 driver:=false
 ```
@@ -213,6 +254,16 @@ the real robot** yet: check that renewing the command does not make the gait jer
 
 `arm_mirror` uses the project's venv because MediaPipe needs NumPy 2, and the system Python of ROS 2 has
 NumPy 1. The driver uses the system Python.
+
+### Problems
+
+| Symptom | Fix |
+|---|---|
+| `ros2: command not found` | Source ROS in this terminal: `source /opt/ros/<humble or jazzy>/setup.bash` |
+| `Package 'yanshee_teleop' not found` | `source ~/Yanshee/install/setup.bash` |
+| `colcon build` fails with a missing module (`em`, `catkin_pkg`) | The venv is active: run `deactivate` and build again |
+| `mirror.launch.py` does not find Python or MediaPipe | Do the [Setup](#setup) first, and set `YANSHEE_ROOT` if the repo is not in `~/Yanshee` |
+| The controller does nothing | `ros2 topic echo /joy` has to change when you press a button. If not, try `joy_dev:=1` |
 
 ## How it works
 
