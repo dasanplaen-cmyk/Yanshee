@@ -8,15 +8,17 @@ import unicodedata
 import cv2
 import numpy as np
 
+import config as C
+
 # One colour per servo (BGR), the same for its bar and its line in the plot
 COLORS = [(245, 135, 66), (0, 165, 255), (80, 200, 80), (60, 60, 230), (220, 120, 220), (200, 200, 60)]
-STATE_COLORS = {"ARMED": (40, 40, 200), "SYNC": (0, 190, 220), "DISARMED": (90, 90, 90)}
+STATE_COLORS = {C.ARMED: (40, 40, 200), C.SYNC: (0, 190, 220), C.DISARMED: (90, 90, 90)}
 BG, GRID, TEXT, DIM = (28, 28, 28), (60, 60, 60), (235, 235, 235), (150, 150, 150)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 
 def _ascii(text: str) -> str:
-    """OpenCV fonts are ASCII only: 'déjà vu' -> 'deja vu'."""
+    """OpenCV fonts are ASCII only: drop accents and any other non-ASCII character."""
     return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
 
 
@@ -134,7 +136,7 @@ def overlay(frame, state: str, status: str, notes=()) -> np.ndarray:
     w = min(frame.shape[1], 12 + 8 * max(len(l) for l in lines))
     band = frame[:h, :w]
     frame[:h, :w] = (band * 0.4).astype(np.uint8)  # darken so the text is readable
-    color = {"ARMED": (60, 60, 255), "SYNC": (0, 220, 255)}.get(state, (255, 255, 255))
+    color = {C.ARMED: (60, 60, 255), C.SYNC: (0, 220, 255)}.get(state, (255, 255, 255))
     for i, line in enumerate(lines):
         cv2.putText(frame, line, (6, 20 + 18 * i), FONT, 0.5, color if i == 0 else TEXT, 1, cv2.LINE_AA)
     return frame

@@ -1,0 +1,9 @@
+# Python 3.10 - 3.12. protobuf is pinned because lib_ukit was generated with an old protoc.
+mediapipe>=0.10.32
+opencv-python>=4.10
+numpy>=2.0
+requests
+nest_asyncio
+protobuf==3.20.3
+pytest
+pyyaml          # only for the ROS 2 camera node (arm_mirror), which imports rclpy from this environment

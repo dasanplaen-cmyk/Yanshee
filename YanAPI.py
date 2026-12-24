@@ -1,8 +1,8 @@
 # coding=UTF-8
 
-''' 本代码是对Yanshee中RESTful API的封装。
-消息格式请参考 "http://[robotIP]:9090/v1/ui"。
-这是一个开源的API，祝大家玩得开心。
+''' Wrapper of the Yanshee RESTful API.
+For the message format see "http://[robotIP]:9090/v1/ui".
+This is an open source API. Have fun.
 '''
 
 from io import StringIO
@@ -37,10 +37,10 @@ def get_ip_address(ifname):
     return inet_ntoa(fcntl.ioctl(s.fileno(), 0x8915, struct.pack('256s', ifname[:15]))[20:24])
 
 def yan_api_init(robot_ip: str):
-    """初始化sdk
+    """Initialise the SDK
 
     Args:
-        robot_ip(str): 机器人ip地址
+        robot_ip(str): robot IP address
 
     """
     global basic_url
@@ -51,21 +51,21 @@ def yan_api_init(robot_ip: str):
 
 
 def get_robot_battery_info():
-    """获得机器人电量信息
+    """Get the robot's battery information
 
     Returns:
            Dict:
            e.g::
 
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                     {
-                        voltage: integer   电池电压(单位mv)
-                        charging: integer  充电状态:    1 表示正在充电      0 未充电
-                        percent: integer   电量百分比
+                        voltage: integer   battery voltage (mV)
+                        charging: integer  charging state: 1 = charging, 0 = not charging
+                        percent: integer   battery percentage
                     }
-                    msg:string  提示信息
+                    msg:string   message
                 }
     """
     devices_url = basic_url+"devices/battery"
@@ -74,10 +74,10 @@ def get_robot_battery_info():
     return res
 
 def get_robot_battery_value():
-    """获得机器人电量百分比
+    """Get the robot's battery percentage
 
     Returns:
-        int: 电量百分比 (0-100)
+        int: battery percentage (0-100)
 
     """
     devices_url = basic_url+"devices/battery"
@@ -92,19 +92,19 @@ def get_robot_battery_value():
 
 
 def get_robot_fall_management_state():
-    """获得机器人摔倒管理状态
+    """Get the state of the fall management
 
     Returns:
            Dict:
            e.g::
 
            {
-                code: integer (int32)返回码，0表示正常
+                code: integer (int32) return code, 0 = OK
                 data:
                     {
-                        enable: boolean （True 打开 False 关闭）
+                        enable: boolean (True = on, False = off)
                     }
-                msg: string提示信息
+                msg: string message
             }
 
     """
@@ -115,18 +115,18 @@ def get_robot_fall_management_state():
 
 
 def set_robot_fall_management_state(enable: bool):
-    """设置机器人摔倒管理开关
+    """Turn the fall management on or off
 
     Args:
-        enable(bool): True 打开 False 关闭
+        enable(bool): True = on, False = off
 
     Returns:
            Dict:
            e.g::
 
                 {
-                    code: integer (int32) 返回码，0表示正常
-                    msg: string 提示信息
+                    code: integer (int32)  return code, 0 = OK
+                    msg: string  message
                 }
 
     """
@@ -139,19 +139,19 @@ def set_robot_fall_management_state(enable: bool):
 
 
 def get_robot_language():
-    """获取机器人语言
+    """Get the robot's language
 
     Returns:
            json: 
            e.g::
 
            {
-                code: integer (int32)返回码，0表示正常
+                code: integer (int32) return code, 0 = OK
                 data:
                                         {
-                        language:string可选：zh, en Default: zh
+                        language:string one of: zh, en Default: zh
                     }
-                    msg:string提示信息
+                    msg:string message
             }
 
     """
@@ -162,18 +162,18 @@ def get_robot_language():
 
 
 def set_robot_language(language: str):
-    """设置机器人语言
+    """Set the robot's language
 
     Args:
-        language(str): 'zh' 中文 'en' 英语
+        language(str): 'zh' Chinese, 'en' English
 
     Returns:
            json: 
            e.g::
 
                 {
-                    code: integer (int32)返回码，0表示正常
-                    msg: string提示信息
+                    code: integer (int32) return code, 0 = OK
+                    msg: string message
                  }
 
     """
@@ -185,9 +185,9 @@ def set_robot_language(language: str):
     return res
 
 def __get_robot_led_info():
-    """获取机器人灯效信息
+    """Get the robot's LED information
     Returns:
-        RobotLedInfo: 机器人灯效信息
+        RobotLedInfo: robot LED information
     """
     led_url = basic_url+"devices/led"
     response = requests.get(url=led_url, headers=headers)
@@ -200,62 +200,62 @@ def __get_robot_led_info():
         return RobotLedInfo()
 
 def get_button_led_color_value():
-    """返回机器人胸口按钮灯颜色
+    """Return the colour of the chest button LED
 
     Returns:
-        str:机器人胸口按钮灯颜色 （white,red,green,blue,yellow,purple,cyan)
+        str:colour of the chest button LED  (white,red,green,blue,yellow,purple,cyan)
     """
 
     return __get_robot_led_info().buttonLedColor
 
 
 def get_button_led_mode_value():
-    """返回机器人胸口按钮灯点亮模式
+    """Return the mode of the chest button LED
 
     Returns:
-        str: 胸口按钮灯点亮模式(on 开,off 关,blink 闪烁,breath 呼吸)
+        str: mode of the chest button LED (on, off, blink, breath)
     """
 
     return __get_robot_led_info().buttonLedMode
 
 
 def get_eye_led_color_value():
-    """返回机器人眼睛LED颜色
+    """Return the colour of the eye LEDs
 
     Returns:
-        str: 眼睛LED颜色 (red,green,blue)
+        str: colour of the eye LEDs (red,green,blue)
 
     """
 
     return __get_robot_led_info().eyeLedColor
 
 def get_eye_led_mode_value():
-    """返回机器人眼睛LED点亮模式
+    """Return the mode of the eye LEDs
 
     Returns:
-        str: 眼睛LED点亮模式 （on 开,off 关,blink 闪烁）
+        str: mode of the eye LEDs (on, off, blink)
 
     """
 
     return __get_robot_led_info().eyeLedMode
 
 def get_robot_led():
-    """获取机器人灯效
+    """Get the robot's LEDs
 
     Returns:
            Dict:
            e.g::
   
                 {
-                    code: integer返回码，0表示正常
+                    code: integer return code, 0 = OK
                     data:[
                             {
-                                type:string （LED灯的类型Default: button Enum: button, camera）
-                                color:string （type为 button 时，取值范围如下：white/red/green/blue/yellow/purple/cyan，type camera 时，取值范围如下:red/green/blue Default: white）
-                                mode: string  (当type为 button 时，取值范围如下:red/green/blue Default: white,type为 camera 时，取值范围如下:on/off/blink Default: on)
+                                type:string  (LED type. Default: button Enum: button, camera)
+                                color:string  (if type is button, one of: white/red/green/blue/yellow/purple/cyan, if type is camera, one of: red/green/blue Default: white)
+                                mode: string  (if type is button, one of: red/green/blue Default: white,if type is camera, one of: on/off/blink Default: on)
                             }
                         ]
-                    msg: string提示信息
+                    msg: string message
                 }
 
     """
@@ -266,20 +266,20 @@ def get_robot_led():
 
 
 def set_robot_led(type: str, color: str, mode: str):
-    """设置机器人灯效
+    """Set the robot's LEDs
 
     Args:
-        type(str):LED灯的类型Default: button Enum: button, camera
-        color(str):type为 button 时，取值范围如下：white/red/green/blue/yellow/purple/cyan，type camera 时，取值范围如下:red/green/blue Default: white
-        mode(str):type为 button 时，取值范围如下：on/off/blink/breath ,type为 camera 时，取值范围如下:on/off/blink Default: on
+        type(str):LED type. Default: button Enum: button, camera
+        color(str):if type is button, one of: white/red/green/blue/yellow/purple/cyan, if type is camera, one of: red/green/blue Default: white
+        mode(str):if type is button, one of: on/off/blink/breath ,if type is camera, one of: on/off/blink Default: on
 
     Returns:
            Dict:
            e.g::
 
                 {
-                    code: integer (int32) 返回码，0表示正常
-                    msg: string提示信息
+                    code: integer (int32)  return code, 0 = OK
+                    msg: string message
                 }
 
     """
@@ -292,15 +292,15 @@ def set_robot_led(type: str, color: str, mode: str):
 
 
 def sync_set_led(type: str, color: str, mode: str):
-    """设置机器人灯效,设置完成后返回
+    """Set the robot's LEDs and return when done
 
     Args:
-        type(str):LED灯的类型Default: button Enum: button, camera
-        color(str):type为 button 时，取值范围如下：white/red/green/blue/yellow/purple/cyan，type camera 时，取值范围如下:red/green/blue Default: white
-        mode(str):type为 button 时，取值范围如下：on/off/blink/breath ,type为 camera 时，取值范围如下:on/off/blink Default: on
+        type(str):LED type. Default: button Enum: button, camera
+        color(str):if type is button, one of: white/red/green/blue/yellow/purple/cyan, if type is camera, one of: red/green/blue Default: white
+        mode(str):if type is button, one of: on/off/blink/breath ,if type is camera, one of: on/off/blink Default: on
 
     Returns:
-           bool:True 设置成功   False 设置失败
+           bool:True = success, False = failure
     """
     res = set_robot_led(type = type, color = color, mode = mode)
     if res['code'] != 0:
@@ -314,12 +314,12 @@ def sync_set_led(type: str, color: str, mode: str):
 
 
 def get_robot_version_info_value(type:str):
-    """获取机器人版本信息
+    """Get the robot's version information
     Args:
-        type（str): 指定的模块，取值范围如下：core/servo/sn
+        type(str): module, one of: core/servo/sn
 
     Returns:
-        str: (版本号，舵机版本号，sn号)
+        str: (version, servo version, serial number)
 
     """
     version_url = basic_url+"devices/versions"
@@ -335,24 +335,24 @@ def get_robot_version_info_value(type:str):
         return ""
 
 def get_robot_version_info(type: str):
-    """获取机器人版本信息
+    """Get the robot's version information
 
     Args:
-        type（str): 指定的模块，取值范围如下：core/servo/sn
+        type(str): module, one of: core/servo/sn
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
+                    code: integer (int32) return code, 0 = OK
                     data:
                         {
-                            core:string  机器人主体软件版本号(包括硬件版本)
-                            servo:string 舵机版本号
-                            sn：string   机器人序列号
+                            core:string  version of the robot's main software (including the hardware version)
+                            servo:string servo version
+                            sn:string   robot serial number
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -363,12 +363,12 @@ def get_robot_version_info(type: str):
     return res
 
 def get_robot_mode():
-    """获取机器人运行模式
+    """Get the robot's running mode
 
     Note:
-        energy_saving_mode：表示节能模式
+        energy_saving_mode: power saving mode
 
-        calibration_mode：表示校准模式
+        calibration_mode: calibration mode
 
     Returns:
            json: 
@@ -391,9 +391,9 @@ def get_robot_mode():
 
 
 def get_robot_volume_value():
-    """获得机器人音量
+    """Get the robot's volume
     Returns:
-        int: 机器人音量 返回-1表示获取失败
+        int: robot volume, -1 = could not be read
     """
     volume_url = basic_url+"devices/volume"
     response = requests.get(url=volume_url, headers=headers)
@@ -404,19 +404,19 @@ def get_robot_volume_value():
     return res["data"]["volume"] if isinstance(res["data"]["volume"], int) else -1
 
 def get_robot_volume():
-    """获得机器人音量
+    """Get the robot's volume
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
                             volume:integer maximum:100
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -426,13 +426,13 @@ def get_robot_volume():
     return res
 
 def set_robot_volume_value(volume: int):
-    """设置机器人音量
+    """Set the robot's volume
 
     Args:
-        volume(int):音量（0-100） 
+        volume(int):volume (0-100) 
 
     Returns:
-        bool （True 成功 False 失败）
+        bool (True = success, False = failure)
 
     """
     volume_url = basic_url+"devices/volume"
@@ -445,18 +445,18 @@ def set_robot_volume_value(volume: int):
     return (__resIsSuccess(res))
 
 def set_robot_volume(volume: int):
-    """设置机器人音量
+    """Set the robot's volume
 
     Args:
-        volume(int):音量（0-100） 
+        volume(int):volume (0-100) 
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
 
     """
@@ -468,47 +468,47 @@ def set_robot_volume(volume: int):
     return res
 
 def get_joystick_buttons_list():
-    """获得手柄按键信息
+    """Get the state of the gamepad buttons
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            L1:integer 按键L1状态1按下0未按下
-                            L2:integer 按键L2状态1按下0未按下
-                            R1:integer 按键R1状态1按下0未按下
-                            R2:integer 按键R2状态1按下0未按下
-                            A:integer 按键A状态1按下0未按下
-                            B:integer 按键B状态1按下0未按下
-                            X:integer 按键X状态1按下0未按下
-                            Y:integer 按键Y状态1按下0未按下
-                            DPAD_UP:integer 按键DPAD_UP状态1按下0未按下
-                            DPAD_DOWN:integer 按键DPAD_DOWN状态1按下0未按下
-                            DPAD_LEFT:integer 按键DPAD_LEFT状态1按下0未按下
-                            DPAD_RIGHT:integer 按键DPAD_RIGHT状态1按下0未按下
-                            DPAD_UP_LEFT:integer 按键DPAD_UP_LEFT状态1按下0未按下
-                            DPAD_UP_RIGHT:integer 按键DPAD_UP_RIGHT状态1按下0未按下
-                            DPAD_DOWN_LEFT:integer 按键DPAD_DOWN_LEFT状态1按下0未按下
-                            DPAD_DOWN_RIGHT:integer 按键DPAD_DOWN_RIGHT状态1按下0未按下
-                            L_STICK:integer 按键L_STICK状态1按下0未按下
-                            R_STICK:integer 按键R_STICK状态1按下0未按下
-                            L_STICK_UP:integer 按键L_STICK_UP状态1按下0未按下
-                            L_STICK_DOWN:integer 按键L_STICK_DOWN状态1按下0未按下
-                            L_STICK_LEFT:integer 按键L_STICK_LEFT状态1按下0未按下
-                            L_STICK_RIGHT:integer 按键L_STICK_RIGHT状态1按下0未按下
-                            R_STICK_UP:integer 按键R_STICK_UP状态1按下0未按下
-                            R_STICK_DOWN:integer 按键R_STICK_DOWN状态1按下0未按下
-                            R_STICK_LEFT:integer 按键R_STICK_LEFT状态1按下0未按下
-                            R_STICK_RIGHT:integer 按键R_STICK_RIGHT状态1按下0未按下
-                            BT:integer 按键BT状态1按下0未按下
-                            START:integer 按键START状态1按下0未按下
-                            POWER:integer 按键POWER状态1按下0未按下
+                            L1:integer button L1 state: 1 = pressed, 0 = released
+                            L2:integer button L2 state: 1 = pressed, 0 = released
+                            R1:integer button R1 state: 1 = pressed, 0 = released
+                            R2:integer button R2 state: 1 = pressed, 0 = released
+                            A:integer button A state: 1 = pressed, 0 = released
+                            B:integer button B state: 1 = pressed, 0 = released
+                            X:integer button X state: 1 = pressed, 0 = released
+                            Y:integer button Y state: 1 = pressed, 0 = released
+                            DPAD_UP:integer button DPAD_UP state: 1 = pressed, 0 = released
+                            DPAD_DOWN:integer button DPAD_DOWN state: 1 = pressed, 0 = released
+                            DPAD_LEFT:integer button DPAD_LEFT state: 1 = pressed, 0 = released
+                            DPAD_RIGHT:integer button DPAD_RIGHT state: 1 = pressed, 0 = released
+                            DPAD_UP_LEFT:integer button DPAD_UP_LEFT state: 1 = pressed, 0 = released
+                            DPAD_UP_RIGHT:integer button DPAD_UP_RIGHT state: 1 = pressed, 0 = released
+                            DPAD_DOWN_LEFT:integer button DPAD_DOWN_LEFT state: 1 = pressed, 0 = released
+                            DPAD_DOWN_RIGHT:integer button DPAD_DOWN_RIGHT state: 1 = pressed, 0 = released
+                            L_STICK:integer button L_STICK state: 1 = pressed, 0 = released
+                            R_STICK:integer button R_STICK state: 1 = pressed, 0 = released
+                            L_STICK_UP:integer button L_STICK_UP state: 1 = pressed, 0 = released
+                            L_STICK_DOWN:integer button L_STICK_DOWN state: 1 = pressed, 0 = released
+                            L_STICK_LEFT:integer button L_STICK_LEFT state: 1 = pressed, 0 = released
+                            L_STICK_RIGHT:integer button L_STICK_RIGHT state: 1 = pressed, 0 = released
+                            R_STICK_UP:integer button R_STICK_UP state: 1 = pressed, 0 = released
+                            R_STICK_DOWN:integer button R_STICK_DOWN state: 1 = pressed, 0 = released
+                            R_STICK_LEFT:integer button R_STICK_LEFT state: 1 = pressed, 0 = released
+                            R_STICK_RIGHT:integer button R_STICK_RIGHT state: 1 = pressed, 0 = released
+                            BT:integer button BT state: 1 = pressed, 0 = released
+                            START:integer button START state: 1 = pressed, 0 = released
+                            POWER:integer button POWER state: 1 = pressed, 0 = released
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -518,41 +518,41 @@ def get_joystick_buttons_list():
     return res
 
 def get_joystick_buttons_list_value():
-    """获得手柄按键信息结果
+    """Get the state of the gamepad buttons
 
     Returns:
            Dict:
            e.g::
             {
-                L1:integer 按键L1状态1按下0未按下
-                L2:integer 按键L2状态1按下0未按下
-                R1:integer 按键R1状态1按下0未按下
-                R2:integer 按键R2状态1按下0未按下
-                A:integer 按键A状态1按下0未按下
-                B:integer 按键B状态1按下0未按下
-                X:integer 按键X状态1按下0未按下
-                Y:integer 按键Y状态1按下0未按下
-                DPAD_UP:integer 按键DPAD_UP状态1按下0未按下
-                DPAD_DOWN:integer 按键DPAD_DOWN状态1按下0未按下
-                DPAD_LEFT:integer 按键DPAD_LEFT状态1按下0未按下
-                DPAD_RIGHT:integer 按键DPAD_RIGHT状态1按下0未按下
-                DPAD_UP_LEFT:integer 按键DPAD_UP_LEFT状态1按下0未按下
-                DPAD_UP_RIGHT:integer 按键DPAD_UP_RIGHT状态1按下0未按下
-                DPAD_DOWN_LEFT:integer 按键DPAD_DOWN_LEFT状态1按下0未按下
-                DPAD_DOWN_RIGHT:integer 按键DPAD_DOWN_RIGHT状态1按下0未按下
-                L_STICK:integer 按键L_STICK状态1按下0未按下
-                R_STICK:integer 按键R_STICK状态1按下0未按下
-                L_STICK_UP:integer 按键L_STICK_UP状态1按下0未按下
-                L_STICK_DOWN:integer 按键L_STICK_DOWN状态1按下0未按下
-                L_STICK_LEFT:integer 按键L_STICK_LEFT状态1按下0未按下
-                L_STICK_RIGHT:integer 按键L_STICK_RIGHT状态1按下0未按下
-                R_STICK_UP:integer 按键R_STICK_UP状态1按下0未按下
-                R_STICK_DOWN:integer 按键R_STICK_DOWN状态1按下0未按下
-                R_STICK_LEFT:integer 按键R_STICK_LEFT状态1按下0未按下
-                R_STICK_RIGHT:integer 按键R_STICK_RIGHT状态1按下0未按下
-                BT:integer 按键BT状态1按下0未按下
-                START:integer 按键START状态1按下0未按下
-                POWER:integer 按键POWER状态1按下0未按下
+                L1:integer button L1 state: 1 = pressed, 0 = released
+                L2:integer button L2 state: 1 = pressed, 0 = released
+                R1:integer button R1 state: 1 = pressed, 0 = released
+                R2:integer button R2 state: 1 = pressed, 0 = released
+                A:integer button A state: 1 = pressed, 0 = released
+                B:integer button B state: 1 = pressed, 0 = released
+                X:integer button X state: 1 = pressed, 0 = released
+                Y:integer button Y state: 1 = pressed, 0 = released
+                DPAD_UP:integer button DPAD_UP state: 1 = pressed, 0 = released
+                DPAD_DOWN:integer button DPAD_DOWN state: 1 = pressed, 0 = released
+                DPAD_LEFT:integer button DPAD_LEFT state: 1 = pressed, 0 = released
+                DPAD_RIGHT:integer button DPAD_RIGHT state: 1 = pressed, 0 = released
+                DPAD_UP_LEFT:integer button DPAD_UP_LEFT state: 1 = pressed, 0 = released
+                DPAD_UP_RIGHT:integer button DPAD_UP_RIGHT state: 1 = pressed, 0 = released
+                DPAD_DOWN_LEFT:integer button DPAD_DOWN_LEFT state: 1 = pressed, 0 = released
+                DPAD_DOWN_RIGHT:integer button DPAD_DOWN_RIGHT state: 1 = pressed, 0 = released
+                L_STICK:integer button L_STICK state: 1 = pressed, 0 = released
+                R_STICK:integer button R_STICK state: 1 = pressed, 0 = released
+                L_STICK_UP:integer button L_STICK_UP state: 1 = pressed, 0 = released
+                L_STICK_DOWN:integer button L_STICK_DOWN state: 1 = pressed, 0 = released
+                L_STICK_LEFT:integer button L_STICK_LEFT state: 1 = pressed, 0 = released
+                L_STICK_RIGHT:integer button L_STICK_RIGHT state: 1 = pressed, 0 = released
+                R_STICK_UP:integer button R_STICK_UP state: 1 = pressed, 0 = released
+                R_STICK_DOWN:integer button R_STICK_DOWN state: 1 = pressed, 0 = released
+                R_STICK_LEFT:integer button R_STICK_LEFT state: 1 = pressed, 0 = released
+                R_STICK_RIGHT:integer button R_STICK_RIGHT state: 1 = pressed, 0 = released
+                BT:integer button BT state: 1 = pressed, 0 = released
+                START:integer button START state: 1 = pressed, 0 = released
+                POWER:integer button POWER state: 1 = pressed, 0 = released
             }
 
     """
@@ -565,20 +565,20 @@ def get_joystick_buttons_list_value():
 ######media########
 
 def delete_media_music(name: str):
-    """删除音乐文件
+    """Delete a music file
 
-    只能删除用户上传的文件 /home/pi/Document/music
+    Only files uploaded by the user can be deleted: /home/pi/Document/music
 
     Args:
-        name(str):要删除的音乐名
+        name(str):name of the song to delete
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
 
     """
@@ -591,19 +591,19 @@ def delete_media_music(name: str):
 
 
 def get_media_music_state():
-    """获取机器人音乐播放状态
+    """Get the music playback state
 
     Returns:
            Dict:
            e.g::
  
                 {
-                "code": integer (int32)返回码，0表示正常
+                "code": integer (int32) return code, 0 = OK
                 "data": {
-                            "name": string 音乐名"SorrySorry.mp3",
-                            "status": string音乐播放状态 "run"
+                            "name": string  song name "SorrySorry.mp3",
+                            "status": string playback state "run"
                         },
-                "msg": string提示信息 "success"
+                "msg": string message "success"
                 }
 
     """
@@ -614,21 +614,21 @@ def get_media_music_state():
 
 
 def upload_media_music(filePath: str):
-    """上传音乐文件
+    """Upload a music file
 
-    上传到 /home/pi/Documents/music
-    文件格式目前仅支持wav或者mp3
+    Uploads to /home/pi/Documents/music
+    Only wav and mp3 files are supported
 
     Args:
-        filePath(str):文件路径
+        filePath(str):file path
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
-                    "msg": string提示信息 "success"
+                    "code": integer (int32) return code, 0 = OK
+                    "msg": string message "success"
                 }
 
     """
@@ -640,36 +640,36 @@ def upload_media_music(filePath: str):
     return res
 
 def start_play_music(name: str = ""):
-    """播放音乐
+    """Play music
 
     Note:
-        支持的音乐格式：wav和mp3
+        Supported formats: wav and mp3
 
     Args:
-        name(str): 音乐名称(可选)Default: SorrySorry.mp3
+        name(str): song name (optional). Default: SorrySorry.mp3
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
-                    "msg": string提示信息 "success"
+                    "code": integer (int32) return code, 0 = OK
+                    "msg": string message "success"
                 }
 
     """
     return __control_media_music(operation='start',name=name)
 
 def stop_play_music():
-    """停止播放音乐
+    """Stop the music
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
-                    "msg": string提示信息 "success"
+                    "code": integer (int32) return code, 0 = OK
+                    "msg": string message "success"
                 }
 
     """
@@ -677,22 +677,22 @@ def stop_play_music():
 
 
 def __control_media_music(operation: str, name: str = ""):
-    """播放/停止音乐
+    """Play / stop music
 
     Note:
-        支持的音乐格式：wav和mp3
+        Supported formats: wav and mp3
 
     Args:
-        operation(str): 播放控制Default: start  start, stop
-        name(str): 音乐名称(可选)Default: SorrySorry.mp3
+        operation(str): playback control. Default: start  start, stop
+        name(str): song name (optional). Default: SorrySorry.mp3
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
-                    "msg": string提示信息 "success"
+                    "code": integer (int32) return code, 0 = OK
+                    "msg": string message "success"
                 }
 
     """
@@ -707,21 +707,21 @@ def __control_media_music(operation: str, name: str = ""):
 
 
 def get_media_music_list():
-    """获取音乐列表
+    """Get the list of songs
 
-    可以获得所有内置和用户上传的音乐列表
+    Includes the built-in songs and the ones uploaded by the user
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
+                    "code": integer (int32) return code, 0 = OK
                     "data": {
-                                "name": string 音乐名"SorrySorry.mp3",
-                                "status": string音乐播放状态 "run"
+                                "name": string  song name "SorrySorry.mp3",
+                                "status": string playback state "run"
                             },
-                    "msg": string提示信息 "success"
+                    "msg": string message "success"
                 }
     """
     music_url = basic_url+"media/music/list"
@@ -731,10 +731,10 @@ def get_media_music_list():
 
 
 def sync_play_music(name: str = ""):
-    """播放音乐，播放完成后返回
+    """Play music and return when it finishes
 
     Returns:
-           BOOL: False 播放失败  True 播放成功
+           BOOL: False = failure, True = success
 
     """
     res = start_play_music(name)
@@ -753,21 +753,21 @@ def sync_play_music(name: str = ""):
 
 
 def delete_motion(name: str):
-    """删除动作文件
+    """Delete a motion file
 
-    删除在/home/pi/Documents/motions目录下的用户文件
+    Deletes a user file from /home/pi/Documents/motions
 
     Args:
-        name(str):要删除动作文件名称，不包括hts尾部
+        name(str):name of the motion file to delete, without the .hts extension
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
+                    "code": integer (int32) return code, 0 = OK
                     "data": {},
-                    "msg": string提示信息 "success"
+                    "msg": string message "success"
                 }
 
     """
@@ -781,7 +781,7 @@ def delete_motion(name: str):
 
 
 def get_current_motion_play_state():
-    """获得当前动作文件执行状态
+    """Get the state of the motion being played
 
     Returns:
            Dict:
@@ -804,7 +804,7 @@ def get_current_motion_play_state():
     return res
 
 def get_current_layer_motion_play_state():
-    """获得当前动作文件执行状态
+    """Get the state of the motion being played
 
     Returns:
            Dict:
@@ -827,27 +827,27 @@ def get_current_layer_motion_play_state():
     return res
 
 def __control_motion_play_state(operation: str = "start", name: str = "reset", direction: str = "", speed: str = "normal", repeat: int = 1, timestamp: int = 0, version: str = "v1"):
-    """机器人动作控制
+    """Control a robot motion
 
     Args:
-        operation(str):运动控制Default: start    Enum: start, pause, resume, stop
-        name(str): 动作名称
+        operation(str):motion control. Default: start    Enum: start, pause, resume, stop
+        name(str): motion name
         direction(str):
         repeat(int): 
         speed(str): 
-        timestamp(int):(int64)时间戳, Unix标准时间
+        timestamp(int):(int64) timestamp, Unix time
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            total_time:integer (int32)运行完成需要的时间（单位ms）
+                            total_time:integer (int32) time needed to finish (ms)
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -862,99 +862,99 @@ def __control_motion_play_state(operation: str = "start", name: str = "reset", d
     return res
 
 def start_play_motion(name: str = "reset", direction: str = "", speed: str = "normal", repeat: int = 1, timestamp: int = 0,version: str="v1"):
-    """开始执行动作
+    """Play a motion
 
     Args:
-        name(str): 动作名称 除了默认值和用户上传的动作还可以使用以下值：raise | crouch | stretch | come on | wave | bend | walk | turn around | head | bow
-        direction(str):当name 是 "raise | stretch | come on | wave" 时, "direction" 可选项为:left | right | both，
-                       当name 是 "bend | turn around" 时, "direction" 可选项为:left|right
-                       当name 是 "walk", "direction" 时, "direction" 可选项为:forward | backward | left | right
-                       当name 是 "head", "direction" 时, "direction" 可选项为:forward | left | right
-        repeat(int): 重复次数  1 - 100
-        speed(str): 动作执行速度，可选项（very slow,slow,normal,fast,very fast） 
-        timestamp(int):(int64)时间戳, Unix标准时间
-        version(str):动作执行类型，可选择：v1表示原来的hts动作，v2表示新的动作分层layer动作
+        name(str): motion name. Besides the default and the motions uploaded by the user: raise | crouch | stretch | come on | wave | bend | walk | turn around | head | bow
+        direction(str):If name is "raise | stretch | come on | wave" "direction" is one of: left | right | both,
+                       If name is "bend | turn around" "direction" is one of: left|right
+                       If name is "walk", "direction" "direction" is one of: forward | backward | left | right
+                       If name is "head", "direction" "direction" is one of: forward | left | right
+        repeat(int): repetitions  1 - 100
+        speed(str): motion speed (very slow, slow, normal, fast, very fast) 
+        timestamp(int):(int64) timestamp, Unix time
+        version(str):motion type: v1 = original hts motions, v2 = new layered motions
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            total_time:integer (int32)运行完成需要的时间（单位ms）
+                            total_time:integer (int32) time needed to finish (ms)
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
     return __control_motion_play_state(operation = "start", name = name, direction = direction, speed = speed, repeat = repeat, timestamp = timestamp, version = version)
 
 def pause_play_motion(name: str = "",timestamp: int = 0,version: str ="v1"):
-    """暂停动作执行
+    """Pause a motion
 
     Args:
-        name(str): 需要暂停的动作名称,默认为""，表示暂停所有动作
-        timestamp(int):(int64)时间戳, Unix标准时间
-        version(str):动作执行类型，可选择：v1表示原来的hts动作，v2表示新的动作分层layer动作
+        name(str): motion to pause; default "" = all of them
+        timestamp(int):(int64) timestamp, Unix time
+        version(str):motion type: v1 = original hts motions, v2 = new layered motions
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            total_time:integer (int32)运行完成需要的时间（单位ms）
+                            total_time:integer (int32) time needed to finish (ms)
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
     return __control_motion_play_state(name = name,operation = "pause",timestamp = timestamp,version = version)
 
 def resume_play_motion(name: str = "",timestamp: int = 0,version: str ="v1"):
-    """恢复动作执行
+    """Resume a motion
 
     Args:
-        name(str): 需要恢复的动作名称,默认为""，表示恢复所有动作。
-        timestamp(int):(int64)时间戳, Unix标准时间
-        version(str):动作执行类型，可选择：v1表示原来的hts动作，v2表示新的动作分层layer动作
+        name(str): motion to resume; default "" = all of them
+        timestamp(int):(int64) timestamp, Unix time
+        version(str):motion type: v1 = original hts motions, v2 = new layered motions
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            total_time:integer (int32)运行完成需要的时间（单位ms）
+                            total_time:integer (int32) time needed to finish (ms)
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
     return __control_motion_play_state(name = name,operation = "resume",timestamp = timestamp,version = version)
 
 def stop_play_motion(name: str = "",timestamp: int = 0,version: str ="v1"):
-    """停止动作执行
+    """Stop a motion
 
     Args:
-        name(str): 需要停止的动作名称,默认为""，表示停止所有动作。
-        timestamp(int):(int64)时间戳, Unix标准时间
-        version(str):动作执行类型，可选择：v1表示原来的hts动作，v2表示新的动作分层layer动作
+        name(str): motion to stop; default "" = all of them
+        timestamp(int):(int64) timestamp, Unix time
+        version(str):motion type: v1 = original hts motions, v2 = new layered motions
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                         {
-                            total_time:integer (int32)运行完成需要的时间（单位ms）
+                            total_time:integer (int32) time needed to finish (ms)
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -962,20 +962,20 @@ def stop_play_motion(name: str = "",timestamp: int = 0,version: str ="v1"):
 
 
 def sync_play_motion(name: str = "reset", direction: str = "", speed: str = "normal", repeat: int = 1,version: str = "v1"):
-    """开始执行动作，执行完成后返回
+    """Play a motion and return when it finishes
 
     Args:
-        name(str): 动作名称 除了默认值和用户上传的动作还可以使用以下值：raise | crouch | stretch | come on | wave | bend | walk | turn around | head | bow
-        direction(str):当name 是 "raise | stretch | come on | wave" 时, "direction" 可选项为:left | right | both，
-                       当name 是 "bend | turn around" 时, "direction" 可选项为:left|right
-                       当name 是 "walk", "direction" 时, "direction" 可选项为:forward | backward | left | right
-                       当name 是 "head", "direction" 时, "direction" 可选项为:forward | left | right
-        repeat(int): 重复次数  1 - 100
-        speed(str): 动作执行速度，可选项（very slow,slow,normal,fast,very fast）
-        version(str):动作执行类型，可选择：v1表示原来的hts动作，v2表示新的动作分层layer动作
+        name(str): motion name. Besides the default and the motions uploaded by the user: raise | crouch | stretch | come on | wave | bend | walk | turn around | head | bow
+        direction(str):If name is "raise | stretch | come on | wave" "direction" is one of: left | right | both,
+                       If name is "bend | turn around" "direction" is one of: left|right
+                       If name is "walk", "direction" "direction" is one of: forward | backward | left | right
+                       If name is "head", "direction" "direction" is one of: forward | left | right
+        repeat(int): repetitions  1 - 100
+        speed(str): motion speed (very slow, slow, normal, fast, very fast)
+        version(str):motion type: v1 = original hts motions, v2 = new layered motions
 
     Returns:
-           BOOL:True 执行成功   False 执行失败
+           BOOL:True = success, False = failure
 
     """
     t = int(time.time() * 1000)
@@ -995,21 +995,21 @@ def sync_play_motion(name: str = "reset", direction: str = "", speed: str = "nor
 
 
 def upload_motion(filePath: str):
-    """上传动作文件
+    """Upload a motion file
 
-    上传动作文件到 /home/pi/Documents/motions 目录
+    Uploads the motion file to /home/pi/Documents/motions
 
     Args:
-        file(str):hts文件的路径(包含名称).
+        file(str):path of the .hts file (including its name)
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    "code": integer (int32)返回码，0表示正常
+                    "code": integer (int32) return code, 0 = OK
                     "data": {},
-                    "msg": string提示信息 "success"
+                    "msg": string message "success"
                 }
 
     """
@@ -1021,7 +1021,7 @@ def upload_motion(filePath: str):
     return res
 
 def get_motion_list_value():
-    """获取动作文件列表
+    """Get the list of motion files
 
     Returns:
            List:
@@ -1046,7 +1046,7 @@ def get_motion_list_value():
     return motion
 
 def get_motion_list():
-    """获取动作文件列表
+    """Get the list of motion files
 
     Returns:
            Dict:
@@ -1106,22 +1106,22 @@ def get_motion_list():
 
 
 def control_motion_gait(speed_v: int = 0, speed_h: int = 0, steps: int = 0, period: int = 1, wave: bool = False):
-    """机器人步态动作控制
+    """Control the walking gait
 
     Args:
-        period : integer (int32) 取值 【0~5】当period = 0，表示停止步态。
-        speed_v : integer (int32) 前后垂直行走速度，取值【-5~5】。
-        speed_h : integer (int32) 左右水平行走速度，取值【-5~5】。
-        steps: integer (int32) 总步数值，大于零的正整数。当steps =0时，代表10亿这样一个极大值。这个也是它的默认值。
-        wave: bool 表示是否开启手臂摆动。取值true、false。
+        period : integer (int32) in [0, 5]. period = 0 stops the gait.
+        speed_v : integer (int32) forwards/backwards walking speed, in [-5, 5].
+        speed_h : integer (int32) sideways walking speed, in [-5, 5].
+        steps: integer (int32) total number of steps, positive. steps = 0 (the default) means a huge value, one billion.
+        wave: bool whether to swing the arms, true or false.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
 
     """
@@ -1142,7 +1142,7 @@ def control_motion_gait(speed_v: int = 0, speed_h: int = 0, steps: int = 0, peri
 
 
 def get_motion_gait_state():
-    """获取机器人步态执行状态
+    """Get the state of the walking gait
 
     Returns:
            Dict:
@@ -1158,7 +1158,7 @@ def get_motion_gait_state():
                 }
 
     Note:
-        status字段说明：
+        Meaning of the status field:
 
         0 --> Start to enter gait ready state.
 
@@ -1187,9 +1187,9 @@ def get_motion_gait_state():
 
 
 def exit_motion_gait():
-    """退出机器人步态执行
+    """Exit the walking gait
 
-    机器人将从下蹲转为站立复位状态
+    The robot goes from the crouched gait pose back to standing
 
     Returns:
            Dict:
@@ -1210,17 +1210,17 @@ def exit_motion_gait():
 
 
 def sync_do_motion_gait(speed_v: int = 0, speed_h: int = 0, steps: int = 0, period: int = 1, wave: bool = False):
-    """机器人步态动作控制,执行完成后返回
+    """Control the walking gait and return when it finishes
 
     Args:
-        period : integer (int32) 取值 【0~5】当period = 0，表示停止步态。
-        speed_v : integer (int32) 前后垂直行走速度，取值【-5~5】。
-        speed_h : integer (int32) 左右水平行走速度，取值【-5~5】。
-        steps: integer (int32) 总步数值，大于零的正整数。当steps =0时，代表10亿这样一个极大值。这个也是它的默认值。
-        wave: bool 表示是否开启手臂摆动。取值true、false。
+        period : integer (int32) in [0, 5]. period = 0 stops the gait.
+        speed_v : integer (int32) forwards/backwards walking speed, in [-5, 5].
+        speed_h : integer (int32) sideways walking speed, in [-5, 5].
+        steps: integer (int32) total number of steps, positive. steps = 0 (the default) means a huge value, one billion.
+        wave: bool whether to swing the arms, true or false.
 
     Returns:
-           BOOL:False 执行失败  True 执行完成
+           BOOL:False = failure, True = finished
 
     """
     # No stand up, since we could do multiple times
@@ -1236,10 +1236,10 @@ def sync_do_motion_gait(speed_v: int = 0, speed_h: int = 0, steps: int = 0, peri
     return True
 ####aprilTag
 def get_aprilTag_recognition_status():
-    """查询aprilTag 识别状态
+    """Get the state of the AprilTag recognition
 
     Returns:
-           Dict: aprilTag 识别状态
+           Dict: state of the AprilTag recognition
            e.g::
 
                 {
@@ -1265,18 +1265,18 @@ def get_aprilTag_recognition_status():
 
 PaprilTagStream = None
 def start_aprilTag_recognition(tags: List,enableStream: bool = False):
-    """开启aprilTag识别
+    """Start the AprilTag recognition
     Args:
-        tags:需要识别的apriltag id 及 size
-        enableStream:是否需要打开视频流
+        tags: id and size of the AprilTags to recognise
+        enableStream: whether to open the video stream
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
-                    stream_url:string 视频流地址
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
+                    stream_url:string  video stream address
                 }
     """
     motion_url = basic_url + "visions/aprilTag"
@@ -1303,7 +1303,7 @@ def start_aprilTag_recognition(tags: List,enableStream: bool = False):
             if ip != "127.0.0.1":
                 port = res["streamUrl"][7:][res["streamUrl"][7:].find(':') + 1:]
                 streamUrl = "http://" + ip + ":" + port
-        PaprilTagStream=Process(target=__openStreamWindow,args=('aprilTag',streamUrl,ip)) #必须加,号
+        PaprilTagStream=Process(target=__openStreamWindow,args=('aprilTag',streamUrl,ip)) # the trailing comma is required
         PaprilTagStream.start()
     return res
 
@@ -1356,14 +1356,14 @@ def __openStreamWindow(windowName,url,ip_addr:str = ip):
         cv2.waitKey(1)
 
 def __stop_aprilTag_recognition():
-    """关闭aprilTag识别
+    """Stop the AprilTag recognition
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
     """
     motion_url = basic_url + "visions/aprilTag"
@@ -1378,14 +1378,14 @@ def __stop_aprilTag_recognition():
     return res
 
 def stop_aprilTag_recognition():
-    """关闭aprilTag识别
+    """Stop the AprilTag recognition
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
     """
     res = __stop_aprilTag_recognition()
@@ -1396,10 +1396,10 @@ def stop_aprilTag_recognition():
     return res
 ####QR code
 def get_QR_code_recognition_status():
-    """查询二维码 识别状态
+    """Get the state of the QR code recognition
 
     Returns:
-           Dict: 二维码 识别状态
+           Dict: state of the QR code recognition
            e.g::
 
                 {
@@ -1420,15 +1420,15 @@ def get_QR_code_recognition_status():
 
 PqrStream = None
 def start_QR_code_recognition(enableStream: bool = False):
-    """开启二维码识别
+    """Start the QR code recognition
     Args:
-        timeOut:最大等待时间 单位（秒）传0表示永久等待
+        timeOut: maximum wait in seconds; 0 = forever
     Returns:
         Dict:
            e.g::
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
         
     """
@@ -1452,18 +1452,18 @@ def start_QR_code_recognition(enableStream: bool = False):
             if ip != "127.0.0.1":
                 port = res["streamUrl"][7:][res["streamUrl"][7:].find(':') + 1:]
                 streamUrl = "http://" + ip + ":" + port
-        PqrStream=Process(target=__openStreamWindow,args=('qrCode',streamUrl)) #必须加,号
+        PqrStream=Process(target=__openStreamWindow,args=('qrCode',streamUrl)) # the trailing comma is required
         PqrStream.start()
     return res
 
 def stop_QR_code_recognition():
-    """关闭二维码识别
+    """Stop the QR code recognition
     Returns:
            Dict:
            e.g::
                 {
-                    code:integer (int32)返回码，0表示正常
-                    msg:string提示信息
+                    code:integer (int32) return code, 0 = OK
+                    msg:string message
                 }
     """
     motion_url = basic_url + "visions/QR"
@@ -1480,18 +1480,18 @@ def stop_QR_code_recognition():
     return res
 
 def sync_do_QR_code_recognition(timeOut:int = 8):
-    """开启二维码识别,识别到或超时后返回
+    """Start the QR code recognition and return on success or timeout
     Args:
-        timeOut:最大等待时间 单位（秒）小于等于0表示永久等待
+        timeOut: maximum wait in seconds; <= 0 = forever
     Returns:
            Dict:
            e.g::
 
                 {
-                    code: integer 返回码：0表示正常
-                    content: string 识别到的内容
-                    status: string 状态
-                    msg: string 提示信息
+                    code: integer  return code: 0 = OK
+                    content: string recognised text
+                    status: string state
+                    msg: string  message
                 }
     """
     res = start_QR_code_recognition(True)
@@ -1506,7 +1506,7 @@ def sync_do_QR_code_recognition(timeOut:int = 8):
 
 ####ObjectTracking####
 def get_object_tracking_status():
-    """获取物体跟踪工作状态
+    """Get the state of the object tracking
 
     Returns:
            e.g::
@@ -1525,14 +1525,14 @@ def get_object_tracking_status():
     return res
 
 def start_object_tracking(name: str = "", width: int = 0, height: int = 0):
-    """开启物体跟踪
+    """Start the object tracking
     Args:
-        name: 指定特定跟踪物体， wukong, yanshee, rubik_cube, orange, red_apple, 可不指定
-        width: 在指定特定跟踪物体情况下指定摄像头视野横截面宽度, 单位m，可不指定, 使用系统默认
-        height: 在指定特定跟踪物体情况下指定摄像头视野横截面高度, 单位m, 可不指定, 使用系统默认
-        在跟踪物体未指定下将跟踪识别出的最大物体, 使用默认横截面宽高 (正常与正面物体)
+        name: object to track: wukong, yanshee, rubik_cube, orange, red_apple. Optional
+        width: with an object, width of its cross-section seen by the camera, in m. Optional, uses the system default
+        height: with an object, height of its cross-section seen by the camera, in m. Optional, uses the system default
+        Without an object, the largest one recognised is tracked, with the default cross-section (object seen from the front)
 
-        默认宽高值:
+        Default width and height:
         yanshee 0.1 0.365
         wukong 0.06 0.24
         orange 0.075 0.085
@@ -1560,7 +1560,7 @@ def start_object_tracking(name: str = "", width: int = 0, height: int = 0):
     return res
 
 def stop_object_tracking():
-    """关闭物体跟踪
+    """Stop the object tracking
     Returns:
            e.g::
 
@@ -1580,11 +1580,11 @@ def stop_object_tracking():
 
 
 def config_object_tracking(track_timeout: int, detect_timeout: int):
-    """配置物体跟踪
+    """Configure the object tracking
     Args:
-        track_timeout: 跟丢物体超时时间, 单位为s, 1 - 100，系统默认为 5s
-        detect_timeout: 无法检测到物体超时时间, 单位为s, 0 - 100, 0 为不限制检测时间, 系统默认为10s
-        配置物体跟踪需物体跟踪未开启
+        track_timeout: timeout after losing the object, in s, 1 - 100, default 5 s
+        detect_timeout: timeout when no object is detected, in s, 0 - 100, 0 = no limit, default 10 s
+        The object tracking must be stopped to configure it
     Returns:
            e.g::
 
@@ -1604,15 +1604,15 @@ def config_object_tracking(track_timeout: int, detect_timeout: int):
 
 ####Servos####
 def get_servo_angle_value(name:str):
-    """查询舵机角度值
+    """Get servo angles
 
-    一次可以查询一个舵机角度值
+    One servo per call
 
     Args:
-        name:String机器人舵机名称
+        name:String servo name
 
     Note:
-        可用参数说明
+        Available parameters
 
         ("RightShoulderRoll","right_shoulder_roll"), #servo No.1
 
@@ -1649,10 +1649,10 @@ def get_servo_angle_value(name:str):
         ("NeckLR","neck_lr")                         #servo No.17
 
     Returns:
-           int:舵机角度值
+           int: servo angle
 
     Examples:
-        查询2号舵机
+        Get servo 2
         >>> res = YanAPI.get_servo_angle_value("RightShoulderFlex")
 
     """
@@ -1669,15 +1669,15 @@ def get_servo_angle_value(name:str):
 
 
 def get_servos_angles(names: List[str]):
-    """查询舵机角度值
+    """Get servo angles
 
-    一次可以查询一个或者多个舵机角度值
+    One or more servos per call
 
     Args:
-        names: list[String]机器人舵机名称列表
+        names: list[String] list of servo names
 
     Note:
-        可用参数说明
+        Available parameters
 
         ("RightShoulderRoll","right_shoulder_roll"), #servo No.1
 
@@ -1718,32 +1718,32 @@ def get_servos_angles(names: List[str]):
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
-                            RightShoulderRoll:integer maximum:180     1号舵机
-                            RightShoulderFlex: integer maximum:180    2号舵机
-                            RightElbowFlex: integer maximum:180       3号舵机
-                            LeftShoulderRoll: integer maximum:180     4号舵机
-                            LeftShoulderFlex:integer maximum:180      5号舵机
-                            LeftElbowFlex: integer maximum:180        6号舵机
-                            RightHipLR: integer maximum:180           7号舵机
-                            RightHipFB: integer maximum:180           8号舵机
-                            RightKneeFlex:integer maximum:180         9号舵机
-                            RightAnkleFB:integer maximum:180          10号舵机
-                            RightAnkleUD: integer maximum:180         11号舵机
-                            LeftHipLR: integer maximum:180            12号舵机
-                            LeftHipFB: integer maximum:180            13号舵机
-                            LeftKneeFlex:integer maximum:180          14号舵机
-                            LeftAnkleFB: integer maximum:180          15号舵机
-                            LeftAnkleUD:integer maximum:180           16号舵机
-                            NeckLR: integer minimum:45 maximum:135    17号舵机
+                            RightShoulderRoll:integer maximum:180 servo 1
+                            RightShoulderFlex: integer maximum:180 servo 2
+                            RightElbowFlex: integer maximum:180 servo 3
+                            LeftShoulderRoll: integer maximum:180 servo 4
+                            LeftShoulderFlex:integer maximum:180 servo 5
+                            LeftElbowFlex: integer maximum:180 servo 6
+                            RightHipLR: integer maximum:180 servo 7
+                            RightHipFB: integer maximum:180 servo 8
+                            RightKneeFlex:integer maximum:180 servo 9
+                            RightAnkleFB:integer maximum:180 servo 10
+                            RightAnkleUD: integer maximum:180 servo 11
+                            LeftHipLR: integer maximum:180 servo 12
+                            LeftHipFB: integer maximum:180 servo 13
+                            LeftKneeFlex:integer maximum:180 servo 14
+                            LeftAnkleFB: integer maximum:180 servo 15
+                            LeftAnkleUD:integer maximum:180 servo 16
+                            NeckLR: integer minimum:45 maximum:135 servo 17
                         }
-                    msg: string提示信息
+                    msg: string message
                 }
 
     Examples:
-        查询2号舵机和17号舵机角度
+        Get the angles of servos 2 and 17
 
         >>> res = YanAPI.get_servos_angles(["RightShoulderFlex","NeckLR"])
             print (res["data"])
@@ -1757,58 +1757,58 @@ def get_servos_angles(names: List[str]):
 
 
 def set_servos_angles(angles: Dict[str, int], runtime: int = 200):
-    """设置舵机角度值
+    """Set servo angles
 
-    一次可以设置一个或者多个舵机角度值
+    One or more servos per call
 
     Args:
-        angles(map) : {servoName:angle}  servoName舵机名，angel 角度：【0-180】
-        runtime(int): minimum:200 maximum:4000 运行时间，单位ms
+        angles(map) : {servoName:angle}  servoName: servo name, angle: [0-180]
+        runtime(int): minimum:200 maximum:4000 run time, ms
 
     Note:
-        ID1/2/3/4/5/6/9/10/14/15舵机可运行角度范围为0-180,超出范围运动存在风险.
+        ID1/2/3/4/5/6/9/10/14/15: the range of the servo is 0-180; moving beyond it is risky.
 
-        ID7舵机可运行角度范围为0-120,超出范围运动存在风险.
+        ID7: the range of the servo is 0-120; moving beyond it is risky.
 
-        ID8舵机可运行角度范围为10-180,超出范围运动存在风险.
+        ID8: the range of the servo is 10-180; moving beyond it is risky.
 
-        ID11舵机可运行角度范围为65-180,超出范围运动存在风险.
+        ID11: the range of the servo is 65-180; moving beyond it is risky.
 
-        ID12舵机可运行角度范围为60-180,超出范围运动存在风险.
+        ID12: the range of the servo is 60-180; moving beyond it is risky.
 
-        ID13舵机可运行角度范围为0-170,超出范围运动存在风险.
+        ID13: the range of the servo is 0-170; moving beyond it is risky.
 
-        ID16舵机可运行角度范围为0-115,超出范围运动存在风险.
+        ID16: the range of the servo is 0-115; moving beyond it is risky.
 
-        ID17舵机可运行角度范围为15-165,超出范围运动存在风险.
+        ID17: the range of the servo is 15-165; moving beyond it is risky.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
-                            RightShoulderRoll:boolean 1号舵机，true表示设置成功，false表示失败
-                            RightShoulderFlex:boolean 2号舵机，true表示设置成功，false表示失败
-                            RightElbowFlex:boolean 3号舵机，true表示设置成功，false表示失败
-                            LeftShoulderRoll:boolean 4号舵机，true表示设置成功，false表示失败
-                            LeftShoulderFlex:boolean 5号舵机，true表示设置成功，false表示失败
-                            LeftElbowFlex:boolean 6号舵机，true表示设置成功，false表示失败
-                            RightHipLR:boolean 7号舵机，true表示设置成功，false表示失败
-                            RightHipFB:boolean 8号舵机，true表示设置成功，false表示失败
-                            RightKneeFlex:boolean 9号舵机，true表示设置成功，false表示失败
-                            RightAnkleFB:boolean 10号舵机，true表示设置成功，false表示失败
-                            RightAnkleUD:boolean 11号舵机，true表示设置成功，false表示失败
-                            LeftHipLR:boolean 12号舵机，true表示设置成功，false表示失败
-                            LeftHipFB: boolean 13号舵机，true表示设置成功，false表示失败
-                            LeftKneeFlex:boolean 14号舵机，true表示设置成功，false表示失败
-                            LeftAnkleFB:boolean 15号舵机，true表示设置成功，false表示失败
-                            LeftAnkleUD:boolean 16号舵机，true表示设置成功，false表示失败
-                            NeckLR:boolean 17号舵机，true表示设置成功，false表示失败
+                            RightShoulderRoll:boolean servo 1, true = success, false = failure
+                            RightShoulderFlex:boolean servo 2, true = success, false = failure
+                            RightElbowFlex:boolean servo 3, true = success, false = failure
+                            LeftShoulderRoll:boolean servo 4, true = success, false = failure
+                            LeftShoulderFlex:boolean servo 5, true = success, false = failure
+                            LeftElbowFlex:boolean servo 6, true = success, false = failure
+                            RightHipLR:boolean servo 7, true = success, false = failure
+                            RightHipFB:boolean servo 8, true = success, false = failure
+                            RightKneeFlex:boolean servo 9, true = success, false = failure
+                            RightAnkleFB:boolean servo 10, true = success, false = failure
+                            RightAnkleUD:boolean servo 11, true = success, false = failure
+                            LeftHipLR:boolean servo 12, true = success, false = failure
+                            LeftHipFB: boolean servo 13, true = success, false = failure
+                            LeftKneeFlex:boolean servo 14, true = success, false = failure
+                            LeftAnkleFB:boolean servo 15, true = success, false = failure
+                            LeftAnkleUD:boolean servo 16, true = success, false = failure
+                            NeckLR:boolean servo 17, true = success, false = failure
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -1820,40 +1820,40 @@ def set_servos_angles(angles: Dict[str, int], runtime: int = 200):
     return res
 
 def set_servos_angles_layers(data: Dict[str,Dict[int,int]]):
-    """设置舵机角度值
+    """Set servo angles
 
-    一次可以设置一个或者多个舵机角度值
+    One or more servos per call
 
     Args:
-        angles(map) : {servoName:{angle,isNeedBessel,runtime}}  servoName舵机名，angel 角度：【0-180】,isNeedBessel:是否需要变速运动(贝塞尔曲线)，runtime:minimum:200 maximum:4000 运行时间，单位ms
+        angles(map) : {servoName:{angle,isNeedBessel,runtime}}  servoName: servo name, angle: [0-180],isNeedBessel: whether to use variable speed (Bezier curve), runtime:minimum:200 maximum:4000 run time, ms
 
     Note:
-        ID1/2/3/4/5/6/9/10/14/15舵机可运行角度范围为0-180,超出范围运动存在风险.
+        ID1/2/3/4/5/6/9/10/14/15: the range of the servo is 0-180; moving beyond it is risky.
 
-        ID7舵机可运行角度范围为0-120,超出范围运动存在风险.
+        ID7: the range of the servo is 0-120; moving beyond it is risky.
 
-        ID8舵机可运行角度范围为10-180,超出范围运动存在风险.
+        ID8: the range of the servo is 10-180; moving beyond it is risky.
 
-        ID11舵机可运行角度范围为65-180,超出范围运动存在风险.
+        ID11: the range of the servo is 65-180; moving beyond it is risky.
 
-        ID12舵机可运行角度范围为60-180,超出范围运动存在风险.
+        ID12: the range of the servo is 60-180; moving beyond it is risky.
 
-        ID13舵机可运行角度范围为0-170,超出范围运动存在风险.
+        ID13: the range of the servo is 0-170; moving beyond it is risky.
 
-        ID16舵机可运行角度范围为0-115,超出范围运动存在风险.
+        ID16: the range of the servo is 0-115; moving beyond it is risky.
 
-        ID17舵机可运行角度范围为15-165,超出范围运动存在风险.
+        ID17: the range of the servo is 15-165; moving beyond it is risky.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -1865,56 +1865,56 @@ def set_servos_angles_layers(data: Dict[str,Dict[int,int]]):
     return res
 
 def sync_set_servo_rotate(angles: Dict[str, int], runtime: int = 200):
-    """设置舵机角度值,设置完成后返回
+    """Set servo angles and return when done
 
     Args:
-        angles(map) : {servoName:angle}  servoName舵机名，angel 角度：【0-180】
-        runtime(int): minimum:200 maximum:4000 运行时间，单位ms
+        angles(map) : {servoName:angle}  servoName: servo name, angle: [0-180]
+        runtime(int): minimum:200 maximum:4000 run time, ms
 
     Note:
-        ID1/2/3/4/5/6/9/10/14/15舵机可运行角度范围为0-180,超出范围运动存在风险.
+        ID1/2/3/4/5/6/9/10/14/15: the range of the servo is 0-180; moving beyond it is risky.
 
-        ID7舵机可运行角度范围为0-120,超出范围运动存在风险.
+        ID7: the range of the servo is 0-120; moving beyond it is risky.
 
-        ID8舵机可运行角度范围为10-180,超出范围运动存在风险.
+        ID8: the range of the servo is 10-180; moving beyond it is risky.
 
-        ID11舵机可运行角度范围为65-180,超出范围运动存在风险.
+        ID11: the range of the servo is 65-180; moving beyond it is risky.
 
-        ID12舵机可运行角度范围为60-180,超出范围运动存在风险.
+        ID12: the range of the servo is 60-180; moving beyond it is risky.
 
-        ID13舵机可运行角度范围为0-170,超出范围运动存在风险.
+        ID13: the range of the servo is 0-170; moving beyond it is risky.
 
-        ID16舵机可运行角度范围为0-115,超出范围运动存在风险.
+        ID16: the range of the servo is 0-115; moving beyond it is risky.
 
-        ID17舵机可运行角度范围为15-165,超出范围运动存在风险.
+        ID17: the range of the servo is 15-165; moving beyond it is risky.
 
     Returns:
            BOOL:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
-                            RightShoulderRoll:boolean1号舵机，true表示设置成功，false表示失败
-                            RightShoulderFlex:boolean2号舵机，true表示设置成功，false表示失败
-                            RightElbowFlex:boolean3号舵机，true表示设置成功，false表示失败
-                            LeftShoulderRoll:boolean4号舵机，true表示设置成功，false表示失败
-                            LeftShoulderFlex:boolean5号舵机，true表示设置成功，false表示失败
-                            LeftElbowFlex:boolean6号舵机，true表示设置成功，false表示失败
-                            RightHipLR:boolean7号舵机，true表示设置成功，false表示失败
-                            RightHipFB:boolean8号舵机，true表示设置成功，false表示失败
-                            RightKneeFlex:boolean9号舵机，true表示设置成功，false表示失败
-                            RightAnkleFB:boolean10号舵机，true表示设置成功，false表示失败
-                            RightAnkleUD:boolean11号舵机，true表示设置成功，false表示失败
-                            LeftHipLR:boolean12号舵机，true表示设置成功，false表示失败
-                            LeftHipFB: boolean13号舵机，true表示设置成功，false表示失败
-                            LeftKneeFlex:boolean14号舵机，true表示设置成功，false表示失败
-                            LeftAnkleFB:boolean15号舵机，true表示设置成功，false表示失败
-                            LeftAnkleUD:boolean16号舵机，true表示设置成功，false表示失败
-                            NeckLR:boolean17号舵机，true表示设置成功，false表示失败
+                            RightShoulderRoll:boolean servo 1, true = success, false = failure
+                            RightShoulderFlex:boolean servo 2, true = success, false = failure
+                            RightElbowFlex:boolean servo 3, true = success, false = failure
+                            LeftShoulderRoll:boolean servo 4, true = success, false = failure
+                            LeftShoulderFlex:boolean servo 5, true = success, false = failure
+                            LeftElbowFlex:boolean servo 6, true = success, false = failure
+                            RightHipLR:boolean servo 7, true = success, false = failure
+                            RightHipFB:boolean servo 8, true = success, false = failure
+                            RightKneeFlex:boolean servo 9, true = success, false = failure
+                            RightAnkleFB:boolean servo 10, true = success, false = failure
+                            RightAnkleUD:boolean servo 11, true = success, false = failure
+                            LeftHipLR:boolean servo 12, true = success, false = failure
+                            LeftHipFB: boolean servo 13, true = success, false = failure
+                            LeftKneeFlex:boolean servo 14, true = success, false = failure
+                            LeftAnkleFB:boolean servo 15, true = success, false = failure
+                            LeftAnkleUD:boolean servo 16, true = success, false = failure
+                            NeckLR:boolean servo 17, true = success, false = failure
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -1930,12 +1930,12 @@ def sync_set_servo_rotate(angles: Dict[str, int], runtime: int = 200):
 
 
 def get_servos_mode(names: List[str]):
-    """查询舵机工作模式
+    """Get the working mode of the servos
 
-    一次可以查询一个或者多个舵机工作模式
+    One or more servos per call
 
     Args:
-        names(list[str]):机器人舵机名称列表
+        names(list[str]): list of servo names
 
     Returns:
            Dict:
@@ -1948,7 +1948,7 @@ def get_servos_mode(names: List[str]):
                 }
 
     Note:
-       ServosMode 说明：
+       ServosMode:
 
                 LeftAnkleFB (string, optional): Servo 15 = ['work', 'program', 'unknown', 'nonsupport']
 
@@ -2006,13 +2006,13 @@ def get_servos_mode(names: List[str]):
 
 
 def set_servos_mode(mode: str, servos: List[str]):
-    """设置舵机工作模式
+    """Set the working mode of the servos
 
-    包括两种模式：工作和可编程。舵机被设置成可编程状态之后，就变成掉电可回读状态。一次可以设置一个或者多个舵机。
+    There are two modes: work and program. In program mode the servos are unpowered and can be read back. One or more servos per call.
 
     Args:
-        mode(str): 包括 work 、program
-        servos(list[str]): 机器人舵机名称
+        mode(str): work or program
+        servos(list[str]):  servo name
 
     Returns:
            Dict:
@@ -2040,12 +2040,12 @@ def set_servos_mode(mode: str, servos: List[str]):
 ####Sensors####
 
 def sensor_calibration(id: int):
-    """传感器校准
+    """Calibrate a sensor
 
-    目前只支持运动传感器（gyro）校准
+    Only the motion sensor (gyro) can be calibrated
 
     Args:
-        id(int):传感器的id值，1~127的值。
+        id(int):sensor id, 1-127
 
     Returns:
            Dict:
@@ -2061,18 +2061,18 @@ def sensor_calibration(id: int):
     __set_sensors(operation="Calibrate",type = "gyro",id=id)
 
 def __set_sensors(operation: str, id: int, type: str, value: int = 0):
-    """传感器设置(校准或修改地址)
+    """Configure a sensor (calibrate it or change its address)
 
-    目前只支持运动传感器（gyro）校准
+    Only the motion sensor (gyro) can be calibrated
 
     Args:
-        operation(str):modify,修改传感器IIC地址。Calibrate,仅仅陀螺仪传感器支持校准。
-        id(int):传感器的id值，1~127的值。
-        type(str):传感器类型名,Default:gyro包括:"gyro", "infrared", "ultrasonic", "touch", "pressure"
-        value(int):可选，默认为0，用来填写新的修改后的传感器IIC地址值（id值）。陀螺仪校准不需要填写。
+        operation(str):modify: change the I2C address of the sensor. Calibrate: gyro only.
+        id(int):sensor id, 1-127
+        type(str):sensor type. Default: gyro. One of: "gyro", "infrared", "ultrasonic", "touch", "pressure"
+        value(int):optional, default 0: new I2C address (id) of the sensor. Not needed to calibrate the gyro.
 
     Note:
-        目前出厂的传感器范围定义如下:
+        Factory ranges of the sensors:
 
         Ultrasonic sensor 17~22;
 
@@ -2102,14 +2102,14 @@ def __set_sensors(operation: str, id: int, type: str, value: int = 0):
     return res
 
 def get_sensors_list_value():
-    """获取所有传感器的列表(便利方法)
+    """Get the list of sensors (convenience method)
 
     Returns:
            List:
            e.g::
 
                 [
-                    type:string传感器名称 gyro, infrared, ultrasonic, environment, touch, pressure
+                    type:string sensor name: gyro, infrared, ultrasonic, environment, touch, pressure
                 ]
 
     """
@@ -2129,7 +2129,7 @@ def get_sensors_list_value():
 
 
 def get_sensors_list():
-    """获取所有传感器的列表
+    """Get the list of sensors
 
     Returns:
            Dict:
@@ -2141,10 +2141,10 @@ def get_sensors_list():
                             sensors:
                                 [
                                     {
-                                        id: integer (int32) minimum:1 maximum:127传感器地址
-                                        slot:integer (int32) minimum:1 maximum:6传感器槽位号
-                                        type:string传感器名称 gyro, infrared, ultrasonic, environment, touch, pressure
-                                        version: integer (int32)传感器版本号
+                                        id: integer (int32) minimum:1 maximum:127 sensor address
+                                        slot:integer (int32) minimum:1 maximum:6 sensor slot
+                                        type:string sensor name: gyro, infrared, ultrasonic, environment, touch, pressure
+                                        version: integer (int32) sensor version
                                     }
                                 ]
                             },
@@ -2158,7 +2158,7 @@ def get_sensors_list():
     return res
 
 def get_sensors_environment_value():
-    """获取环境传感器值(便利方法)
+    """Get the environment sensor values (convenience method)
 
     Returns:
         Dict:
@@ -2166,10 +2166,10 @@ def get_sensors_environment_value():
 
              {
                 id: integer (int32) minimum:1 maximum:127
-                slot:integer (int32) minimum:1 maximum:6传感器槽位号
-                temperature:integer (int32)温度值
-                humidity: integer (int32)湿度值
-                pressure: integer (int32)大气压力
+                slot:integer (int32) minimum:1 maximum:6 sensor slot
+                temperature:integer (int32) temperature
+                humidity: integer (int32) humidity
+                pressure: integer (int32) atmospheric pressure
             }
     """
     res = get_sensors_environment()
@@ -2182,30 +2182,30 @@ def get_sensors_environment_value():
     return values[0]
 
 def get_sensors_environment():
-    """获取环境传感器值
+    """Get the environment sensor values
 
     Note:
-    使用此接口前，请先调用sensors/list接口来查看相应的传感器是否被检测到。
+    Call sensors/list first to check that the sensor is detected.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
+                    code: integer (int32) return code, 0 = OK
                     data:
                                                 {
                             environment:[
                                                                                         {
                                                 id: integer (int32) minimum:1 maximum:127
-                                                slot:integer (int32) minimum:1 maximum:6传感器槽位号
-                                                temperature:integer (int32)温度值
-                                                humidity: integer (int32)湿度值
-                                                pressure: integer (int32)大气压力
+                                                slot:integer (int32) minimum:1 maximum:6 sensor slot
+                                                temperature:integer (int32) temperature
+                                                humidity: integer (int32) humidity
+                                                pressure: integer (int32) atmospheric pressure
                                             }
                                         ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2216,14 +2216,14 @@ def get_sensors_environment():
 
 
 def get_sensors_gyro():
-    """获取九轴陀螺仪运动传感器值
+    """Get the values of the 9-axis motion sensor (gyro)
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
                             gyro:[
@@ -2244,7 +2244,7 @@ def get_sensors_gyro():
                                     }
                                 ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2254,10 +2254,10 @@ def get_sensors_gyro():
     return res
 
 def get_sensors_infrared_value():
-    """获取红外距离传感器值(便利方法)
+    """Get the infrared distance sensor values (convenience method)
 
     Returns:
-        int:距离值，单位毫米
+        int: distance, mm
     """
     res = get_sensors_infrared()
     if not __resIsSuccess(res):
@@ -2269,30 +2269,30 @@ def get_sensors_infrared_value():
     return values[0]["value"]
 
 def get_sensors_infrared(id: List[int] = None, slot: List[int] = None):
-    """获取红外距离传感器值
+    """Get the infrared distance sensor values
 
     Args:
-        id(List[int]):传感器地址,可不填
-        slot(List[int]):传感器槽位号,可不填
+        id(List[int]): sensor address, optional
+        slot(List[int]): sensor slot, optional
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
                             infrared:
                                     [
                                                                                 {
-                                            id: integer (int32) minimum:1 maximum:127传感器地址
-                                            slot: integer (int32) minimum:1 maximum:6传感器槽位号
-                                            value: integer (int32)距离值，单位毫米
+                                            id: integer (int32) minimum:1 maximum:127 sensor address
+                                            slot: integer (int32) minimum:1 maximum:6 sensor slot
+                                            value: integer (int32) distance, mm
                                         }
                                     ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2312,10 +2312,10 @@ def get_sensors_infrared(id: List[int] = None, slot: List[int] = None):
     return res
 
 def get_sensors_pressure_value():
-    """读取机器人压力传感器值(便利方法)
+    """Get the pressure sensor values (convenience method)
 
     Returns:
-        int:压力传感器值
+        int:pressure sensor value
     """
     res = get_sensors_pressure()
     if not __resIsSuccess(res):
@@ -2327,30 +2327,30 @@ def get_sensors_pressure_value():
     return values[0]["value"]
 
 def get_sensors_pressure(id: List[int] = None, slot: List[int] = None):
-    """读取机器人身上的压力传感器值
+    """Get the values of the pressure sensors on the robot
 
     Args:
-        id(List[int]):传感器地址,可不填
-        slot(List[int]):传感器槽位号,可不填
+        id(List[int]): sensor address, optional
+        slot(List[int]): sensor slot, optional
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
                             pressure:
                                     [ 
                                         {
-                                            id: integer (int32) minimum:1 maximum:127传感器地址
-                                            slot: integer (int32) minimum:1 maximum:6传感器槽位号
-                                            value: integer (int32)压力值，单位：牛
+                                            id: integer (int32) minimum:1 maximum:127 sensor address
+                                            slot: integer (int32) minimum:1 maximum:6 sensor slot
+                                            value: integer (int32) pressure, N
                                         }
                                     ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2370,10 +2370,10 @@ def get_sensors_pressure(id: List[int] = None, slot: List[int] = None):
     return res
 
 def get_sensors_touch_value():
-    """获取触摸传感器值(便利方法)
+    """Get the touch sensor values (convenience method)
 
     Returns:
-        int:触摸传感器值 0 （未触摸）1 （触摸btn1）2 （触摸btn2）3 （触摸两边）
+        int:touch sensor value 0 (not touched), 1 (btn1), 2 (btn2), 3 (both)
     """
     res = get_sensors_touch()
     if not __resIsSuccess(res):
@@ -2385,30 +2385,30 @@ def get_sensors_touch_value():
     return values[0]["value"]
 
 def get_sensors_touch(id: int = None, slot: List[int] = None):
-    """获取触摸传感器值
+    """Get the touch sensor values
 
     Args:
-        id(array[Integer]): (int32) 传感器地址，可不填
-        slot(array[Integer]): (int32) 传感器槽位号，可不填
+        id(array[Integer]): (int32)  sensor address, optional
+        slot(array[Integer]): (int32)  sensor slot, optional
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code:integer (int32)返回码，0表示正常
+                    code:integer (int32) return code, 0 = OK
                     data:
                                                 {
                             touch:
                                 [ 
                                     {
-                                        id: integer (int32) minimum:1 maximum:127传感器地址
-                                        slot: integer (int32) minimum:1 maximum:6传感器槽位号
-                                        value: integer (int32) 0 （未触摸）1 （触摸btn1）2 （触摸btn2）3 （触摸两边）
+                                        id: integer (int32) minimum:1 maximum:127 sensor address
+                                        slot: integer (int32) minimum:1 maximum:6 sensor slot
+                                        value: integer (int32) 0 (not touched), 1 (btn1), 2 (btn2), 3 (both)
                                     }
                                 ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2428,10 +2428,10 @@ def get_sensors_touch(id: int = None, slot: List[int] = None):
     return res
 
 def get_sensors_ultrasonic_value():
-    """获取超声传感器值(便利方法)
+    """Get the ultrasonic sensor values (convenience method)
 
     Returns:
-        int:超声传感器读数
+        int:ultrasonic sensor reading
     """
     res = get_sensors_ultrasonic()
     if not __resIsSuccess(res):
@@ -2443,30 +2443,30 @@ def get_sensors_ultrasonic_value():
     return values[0]["value"]
 
 def get_sensors_ultrasonic(id=None, slot=None):
-    """获取超声传感器值
+    """Get the ultrasonic sensor values
 
     Args:
-        id(array[Integer]): (int32) 传感器地址，可不填
-        slot(array[Integer]): (int32) 传感器槽位号，可不填
+        id(array[Integer]): (int32)  sensor address, optional
+        slot(array[Integer]): (int32)  sensor slot, optional
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
+                    code: integer (int32) return code, 0 = OK
                     data:
                                                 {
                             ultrasonic:
                                       [
                                         {
-                                            id: integer (int32) minimum:1 maximum:127传感器地址
-                                            slot:integer (int32) minimum:1 maximum:6传感器槽位号
-                                            value: integer (int32)距离值，单位毫米
+                                            id: integer (int32) minimum:1 maximum:127 sensor address
+                                            slot:integer (int32) minimum:1 maximum:6 sensor slot
+                                            value: integer (int32) distance, mm
                                         }
                                       ]
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2489,7 +2489,7 @@ def get_sensors_ultrasonic(id=None, slot=None):
 
 
 def stop_voice_asr():
-    """停止语音识别服务
+    """Stop the speech recognition service
 
     Returns:
            Dict:
@@ -2509,7 +2509,7 @@ def stop_voice_asr():
 
 
 def get_voice_asr_state():
-    """获取语义理解工作状态
+    """Get the state of the speech understanding
 
     Returns:
            Dict:
@@ -2517,13 +2517,13 @@ def get_voice_asr_state():
  
                 {
                     code: 0,
-                    status:string  idle 非执行状态 run 正在运行
-                    timestamp:integer (int32)时间戳, Unix标准时间
+                    status:string  idle = not running, run = running
+                    timestamp:integer (int32) timestamp, Unix time
                     data:
                                                 {
-                            语音返回数据
+                            Data returned by the speech service
                         }
-                    msg: string提示信息
+                    msg: string message
                 }
 
     """
@@ -2539,13 +2539,13 @@ def get_voice_asr_state():
 
 
 def start_voice_asr(continues=False, timestamp=0):
-    """开始语义理解
+    """Start the speech understanding
 
-    当语义理解(单次/多次)处于工作状态时，需要先停止当前的语义理解。
+    If it is already running (single or continuous) it has to be stopped first.
 
     Args:
-        continues:boolean是否进行连续语意识别, 布尔值, true 需要， false不需要, 默认为false
-        timestamp:integer (int32)时间戳, Unix标准时间
+        continues:boolean whether to recognise continuously, default false
+        timestamp:integer (int32) timestamp, Unix time
 
     Returns:
            Dict:
@@ -2566,15 +2566,15 @@ def start_voice_asr(continues=False, timestamp=0):
     return res
 
 def sync_do_voice_asr_value():
-    """执行一次语义理解并获得返回结果(便利方法)
+    """Run the speech understanding once and return the result (convenience method)
 
     Returns:
           Dict:
           e.g::
 
             {
-                question:""#识别的内容
-                answer:""  #回答的内容
+                question:""# recognised text
+                answer:""  # answer
             }
 
     """
@@ -2595,21 +2595,21 @@ def sync_do_voice_asr_value():
 
 
 def sync_do_voice_asr():
-    """执行一次语义理解并获得返回结果
+    """Run the speech understanding once and return the result
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
-                    status:string idle 非执行状态run 正在运行
-                    timestamp:integer (int32)时间戳, Unix标准时间
+                    code: integer (int32) return code, 0 = OK
+                    status:string idle = not running, run = running
+                    timestamp:integer (int32) timestamp, Unix time
                     data:
                         {
-                            语义理解返回内容数据
+                            Data returned by the speech understanding
                         }
-                    msg: string提示信息
+                    msg: string message
                 }
 
     """
@@ -2625,20 +2625,20 @@ def sync_do_voice_asr():
 
 
 def delete_voice_asr_offline_syntax(grammar: str):
-    """删除指定离线语法名称下的所有配置
+    """Delete the whole configuration of an offline grammar
 
-    可以先获取系统所有的离线语法名称，请注意系统默认的离线语法名称为defaut, 它不可以通过API来添加，删除以及修改
+    The names of the offline grammars can be listed first. The system's default one is called "defaut" and cannot be added, deleted or changed through the API
 
     Args:
-        grammar：需要删除配置的语法名称。
+        grammar: name of the grammar to delete.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
-                    msg: string提示信息
+                    code: integer (int32) return code, 0 = OK
+                    msg: string message
                 }
 
     """
@@ -2651,32 +2651,32 @@ def delete_voice_asr_offline_syntax(grammar: str):
 
 
 def get_voice_asr_offline_syntax(grammar: str):
-    """获取指定语法名称下的所有配置
+    """Get the whole configuration of a grammar
 
     Args:
-        grammar(str):需要获得配置结构的语法名称。
+        grammar(str):name of the grammar.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    grammar:string定义语法名称,请输入纯字母
+                    grammar:string grammar name, letters only
                     slot:
                         [
-                            声明槽,内容为字母不数字。所有的操作符及关键词均为半角字符,不支持全角字符。
+                            Slot declaration, letters or digits. Operators and keywords must be half-width characters; full-width ones are not supported.
                                                         {
-                                name:string槽名称
+                                name:string slot name
                             }
                         ]
-                    start:string     定义开始规则,内容为字母不数字。所有的操作符及关键词均为半角字符,不支持全角字符。
-                    startinfo:string 定义开始规则详细内容
+                    start:string     start rule, letters or digits. Operators and keywords must be half-width characters; full-width ones are not supported.
+                    startinfo:string details of the start rule
                     rule:
                         [
-                            所有的离线语法规则
+                            All the rules of the offline grammar
                                                         {
-                                name: string表示规则名称
-                                value:string表示规则内容
+                                name: string rule name
+                                value:string rule content
                             }
                         ]
                 }
@@ -2689,7 +2689,7 @@ def get_voice_asr_offline_syntax(grammar: str):
                 "rule": [
                             {
                                 "name": "ok",
-                                "value": "我想|我要|请|帮我|我想要|请帮我"
+                                "value": "I want|I need|please|help me|I would like|please help me"
                             }
                         ],
                 "slot": [
@@ -2710,10 +2710,10 @@ def get_voice_asr_offline_syntax(grammar: str):
 
 
 def create_voice_asr_offline_syntax(object: Dict):
-    """创建一个新的离线语法名称配置
+    """Create the configuration of a new offline grammar
 
     Args:
-        object:按照语法规则填写的一个dict。
+        object:dict that follows the grammar rules.
 
     Examples:
         e.g:
@@ -2722,11 +2722,11 @@ def create_voice_asr_offline_syntax(object: Dict):
             "rule": [
                         {
                             "name": "ok",
-                            "value": "我想|我要|请|帮我|我想要|请帮我"
+                            "value": "I want|I need|please|help me|I would like|please help me"
                         }，
                         {
                             "name": "hello",
-                            "value": "在不在|欢迎"
+                            "value": "are you there|welcome"
                         }
                     ],
             "slot": [
@@ -2761,12 +2761,12 @@ def create_voice_asr_offline_syntax(object: Dict):
 
 
 def update_voice_asr_offline_syntax(object: Dict):
-    """修改已有语法配置中的命令词和对应的返回值
+    """Change the command words of a grammar and their return values
 
-    可用于配置或添加新的离线命令词
+    Can be used to configure or add offline command words
 
     Args:
-        object(Dict):按照语法规则填写的一个dict。（其中的语法名称是需要修改内容的已有名称）
+        object(Dict):dict that follows the grammar rules (its grammar name is the existing one to change)
 
     Examples:
 
@@ -2775,11 +2775,11 @@ def update_voice_asr_offline_syntax(object: Dict):
                 "rule": [
                             {
                                 "name": "ok",
-                                "value": "我想|我要|请|帮我|我想要|请帮我"
+                                "value": "I want|I need|please|help me|I would like|please help me"
                             }，
                             {
                                 "name": "hello",
-                                "value": "在不在|欢迎"
+                                "value": "are you there|welcome"
                             }
                         ],
                 "slot": [
@@ -2814,10 +2814,10 @@ def update_voice_asr_offline_syntax(object: Dict):
 
 
 def get_voice_asr_offline_syntax_grammars():
-    """获取所有离线语法名称
+    """Get the names of all the offline grammars
 
     Note:
-        请注意系统默认的离线语法名称为defaut, 它不可以通过API来添加，删除以及修改。
+        The system's default one is called "defaut" and cannot be added, deleted or changed through the API.
 
     Returns:
            Dict:
@@ -2829,7 +2829,7 @@ def get_voice_asr_offline_syntax_grammars():
                                         "name": "default"
                                     },
                                     {
-                                        "name": String 离线语法名称
+                                        "name": String offline grammar name
                                     }
                                 ]
                 }
@@ -2842,15 +2842,15 @@ def get_voice_asr_offline_syntax_grammars():
 
 
 def stop_voice_iat():
-    """停止语音听写
+    """Stop the dictation
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
-                    msg: string提示信息
+                    code: integer (int32) return code, 0 = OK
+                    msg: string message
                 }
 
     """
@@ -2861,21 +2861,21 @@ def stop_voice_iat():
 
 
 def get_voice_iat():
-    """获取语音听写结果
+    """Get the result of the dictation
 
     Returns:
            Dict:
            e.g::
  
                {
-                    code: integer (int32)返回码，0表示正常
-                    status: string  idle 非执行状态 run 正在运行
-                    timestamp: integer (int32)时间戳, Unix标准时间
+                    code: integer (int32) return code, 0 = OK
+                    status: string  idle = not running, run = running
+                    timestamp: integer (int32) timestamp, Unix time
                     data:
                                                 {
-                            语音听写返回数据
+                            Data returned by the dictation
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -2892,12 +2892,12 @@ def get_voice_iat():
 
 
 def start_voice_iat(timestamp: int = 0):
-    """开始语音听写
+    """Start the dictation
 
-    当语音听写处于工作状态时，需要先停止当前的语音听写。
+    If it is already running it has to be stopped first.
 
     Args:
-        timestamp: integer (int32)时间戳, Unix标准时间
+        timestamp: integer (int32) timestamp, Unix time
 
     Returns:
            Dict:
@@ -2918,10 +2918,10 @@ def start_voice_iat(timestamp: int = 0):
     return res
 
 def sync_do_voice_iat_value():
-    """执行一次语音听写并获得返回结果(便利方法)。
+    """Run the dictation once and return the result (convenience method).
 
     Returns:
-        str:识别到的内容
+        str:recognised text
 
     """
     timestamp = int(time.time())
@@ -2952,21 +2952,21 @@ def sync_do_voice_iat_value():
     return result
 
 def sync_do_voice_iat():
-    """执行一次语音听写并获得返回结果。
+    """Run the dictation once and return the result.
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
-                    status:string idle 非执行状态run 正在运行
-                    timestamp:integer (int32)时间戳, Unix标准时间
+                    code: integer (int32) return code, 0 = OK
+                    status:string idle = not running, run = running
+                    timestamp:integer (int32) timestamp, Unix time
                     data:
                        {
-                            语义理解返回内容数据
+                            Data returned by the speech understanding
                         }
-                    msg: string提示信息
+                    msg: string message
             }
 
     """
@@ -2984,7 +2984,7 @@ def sync_do_voice_iat():
 
 
 def stop_voice_tts():
-    """停止语音播报任务
+    """Stop the speech synthesis
 
     Returns:
            Dict:
@@ -3004,27 +3004,27 @@ def stop_voice_tts():
 
 
 def get_voice_tts_state(timestamp: int = None):
-    """获取指定或者当前工作状态
+    """Get the state of a given task or of the current one
 
-    带时间戳为指定任务工作状态，如果无时间戳则当前任务。
+    With a timestamp, the state of that task; without it, the current one.
 
     Args:
-        timestamp(int64):时间戳
+        timestamp(int64): timestamp
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
+                    code: integer (int32) return code, 0 = OK
                     status: string
-                    当任务为语语音合成的时候，状态如下：idle 任务不存在,run 播放该段语音,build 正在合成该段语音,wait 处于等待执行状态
-                    timestamp: integer (int32)时间戳, Unix标准时间
+                    For speech synthesis: idle = no such task, run = playing, build = being synthesised, wait = queued
+                    timestamp: integer (int32) timestamp, Unix time
                     data:
                          {
-                            语音返回数据
+                            Data returned by the speech service
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -3040,14 +3040,14 @@ def get_voice_tts_state(timestamp: int = None):
 
 
 def start_voice_tts(tts: str = "", interrupt: bool = True, timestamp: int = 0):
-    """开始语音合成任务
+    """Start a speech synthesis task
 
-    合成指定的语句并播放。当语音合成处于工作状态时可以接受新的语音合成任务.
+    Synthesises the text and plays it. New tasks are accepted while another one is running.
 
     Args:
-        tts(str):待合成的文字
-        interrupt(bool):是否可以被打断，默认为True
-        timestamp(int):时间戳, Unix标准时间
+        tts(str):text to synthesise
+        interrupt(bool):whether it can be interrupted, default True
+        timestamp(int): timestamp, Unix time
 
     Returns:
            Dict:
@@ -3069,26 +3069,26 @@ def start_voice_tts(tts: str = "", interrupt: bool = True, timestamp: int = 0):
 
 
 def sync_do_tts(tts: str = "", interrupt: bool = True):
-    """执行语音合成任务,合成完成后返回
+    """Run a speech synthesis task and return when it finishes
 
     Args:
-        tts(str):待合成的文字
-        interrupt(bool):是否可以被打断，默认为True
+        tts(str):text to synthesise
+        interrupt(bool):whether it can be interrupted, default True
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer (int32)返回码，0表示正常
+                    code: integer (int32) return code, 0 = OK
                     status: string
-                    当任务为语语音合成的时候，状态如下：idle 任务不存在,run 播放该段语音,build 正在合成该段语音,wait 处于等待执行状态
-                    timestamp: integer (int32)时间戳, Unix标准时间
+                    For speech synthesis: idle = no such task, run = playing, build = being synthesised, wait = queued
+                    timestamp: integer (int32) timestamp, Unix time
                     data:
                         {
-                            语音返回数据
+                            Data returned by the speech service
                         }
-                    msg:string提示信息
+                    msg:string message
                 }
 
     """
@@ -3108,19 +3108,19 @@ def sync_do_tts(tts: str = "", interrupt: bool = True):
 
 
 def get_visual_task_result(option: str, type: str):
-    """获取视觉任务结果
+    """Get the result of a vision task
 
     Args:
-        option(str):模型名 face、object、color、hand
-        type(str):任务名称 face(age,gender,age_group,quantity,expression,recognition,tracking,mask,glass) object(recognition)  color(color_detect)  hand(gesture)
+        option(str):model name: face, object, color, hand
+        type(str):task name: face(age,gender,age_group,quantity,expression,recognition,tracking,mask,glass) object(recognition)  color(color_detect)  hand(gesture)
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer返回码，0表示正常
-                    type:string消息类型。 一次只返回一种类型的数据。 type 允许的值为:recognition,tracking,gender,age_group,quantity,color_detect,age,expression
+                    code: integer return code, 0 = OK
+                    type:string message type. Only one type of data is returned at a time. Allowed values: recognition,tracking,gender,age_group,quantity,color_detect,age,expression
                     data:
                                                 {
                             analysis: {
@@ -3133,18 +3133,18 @@ def get_visual_task_result(option: str, type: str):
                                                                                 {
                                             name:string
                                         }
-                            quantity: integer数量 (整数)
+                            quantity: integer count
                             color:
                                 [
-                                    所有可返回的颜色列表, 列表值有none、black、gray、white、red、orange、yellow、green、cyan、blue、purple
+                                    list of colours, among none, black, gray, white, red, orange, yellow, green, cyan, blue, purple
                                                                         {
                                         name:string
                                     }
                                 ]
                         }
-                    timestamp:integer (int64)任务时间戳
-                    status: string状态
-                    msg: string提示信息
+                    timestamp:integer (int64) task timestamp
+                    status: string state
+                    msg: string message
                 }
 
     """
@@ -3156,16 +3156,16 @@ def get_visual_task_result(option: str, type: str):
 
 
 def __control_visual_task(option: str, type: str, operation: str = "start", timestamp: int = 0):
-    """指定视觉任务停止或开始
+    """Start or stop a vision task
 
     Args:
-        option(str):任务名称 option 允许上传的值有(face,color,object)
-        type(str):任务类型。 type 允许上传的值有tracking、recognition、gender、age_group、quantity、color_detect、age、expression、mask(口罩)、glass(眼镜)
-        operation(str):执行命令。 operation 允许上传的值有start、stop
-        timestamp(int):任务时间戳
+        option(str):task name. Allowed values: (face,color,object)
+        type(str):task type. Allowed values: tracking, recognition, gender, age_group, quantity, color_detect, age, expression, mask, glass
+        operation(str):command: start or stop
+        timestamp(int): task timestamp
 
     Note:
-        组合限制 当option的值为face的时候，type的值如下：
+        Allowed combinations. If option is face, type is one of:
 
         tracking
 
@@ -3181,11 +3181,11 @@ def __control_visual_task(option: str, type: str, operation: str = "start", time
 
         expression
 
-        当option的值为color的时候，type的值如下：
+        If option is color, type is one of:
 
         color_detect
 
-        当option的值为object的时候，type的值如下：
+        If option is object, type is one of:
 
         recognition
 
@@ -3209,11 +3209,11 @@ def __control_visual_task(option: str, type: str, operation: str = "start", time
     return res
 
 def start_face_recognition(type: str, timestamp: int = 0):
-    """开始人脸识别
+    """Start the face recognition
 
     Args:
-        type(str):任务类型。可选值 tracking | recognition | quantity | age_group | gender | age | expression | mask(口罩) | glass(眼镜)
-        timestamp(int):任务时间戳
+        type(str):task type, one of: tracking | recognition | quantity | age_group | gender | age | expression | mask | glass
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3228,11 +3228,11 @@ def start_face_recognition(type: str, timestamp: int = 0):
     return __control_visual_task(option = 'face',type=type,operation='start',timestamp = timestamp)
 
 def stop_face_recognition(type: str, timestamp: int = 0):
-    """停止人脸识别
+    """Stop the face recognition
 
     Args:
-        type(str):任务类型。可选值 tracking | recognition | quantity | age_group | gender | age | expression | mask(口罩) | glass(眼镜)
-        timestamp(int):任务时间戳
+        type(str):task type, one of: tracking | recognition | quantity | age_group | gender | age | expression | mask | glass
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3247,27 +3247,27 @@ def stop_face_recognition(type: str, timestamp: int = 0):
     return __control_visual_task(option = 'face',type=type,operation='stop',timestamp = timestamp)
 
 def sync_do_face_recognition_value(type:str):
-    """执行人脸识别,识别完成后返回
+    """Run the face recognition and return when it finishes
 
     Args:
-        type(str):任务类型。可选值 recognition | quantity | age_group | gender | age | expression | mask(口罩) | glass(眼镜)
+        type(str):task type, one of: recognition | quantity | age_group | gender | age | expression | mask | glass
 
     Note:
-        type 为recognition时返回name:str(需提前调用set_vision_tag对图片进行标记)
+        recognition returns name:str (the pictures have to be tagged first with set_vision_tag)
 
-        type 为quantity时返回人脸数量:int
+        quantity returns the number of faces:int
 
-        type 为age_group时返回年龄段:str (baby、children、juvenile、youth、middle_age、old_age、none)
+        age_group returns the age group:str (baby, children, juvenile, youth, middle_age, old_age, none)
 
-        type 为gender时返回性别:str (male、female、none)
+        gender returns the gender:str (male, female, none)
 
-        type 为age时返回年龄:int
+        age returns the age:int
 
-        type 为expression时返回表情:str (anger、disgust、fear、happy、sad、surprised、normal、none)
+        expression returns the expression:str (anger, disgust, fear, happy, sad, surprised, normal, none)
 
-        type 为mask时返回口罩佩戴情况:str (masked、unmasked、not masked well)
+        mask returns whether a mask is worn:str (masked, unmasked, not masked well)
 
-        type 为glass时返回眼镜佩戴情况:str (grayglass、normalglass、noglass)
+        glass returns whether glasses are worn:str (grayglass, normalglass, noglass)
 
     """
     timestamp = int(time.time())
@@ -3287,18 +3287,18 @@ def sync_do_face_recognition_value(type:str):
     return ret
 
 def sync_do_face_recognition(type: str):
-    """执行人脸识别,识别完成后返回
+    """Run the face recognition and return when it finishes
 
     Args:
-        type(str):任务类型。可选值 recognition | quantity | age_group | gender | age | expression | mask(口罩) | glass(眼镜)
+        type(str):task type, one of: recognition | quantity | age_group | gender | age | expression | mask | glass
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer返回码，0表示正常
-                    type:string消息类型。 一次只返回一种类型的数据。 type 允许的值为:recognition,tracking,gender,age_group,quantity,color_detect,age,expression,mask,glass
+                    code: integer return code, 0 = OK
+                    type:string message type. Only one type of data is returned at a time. Allowed values: recognition,tracking,gender,age_group,quantity,color_detect,age,expression,mask,glass
                     data:
                           {
                             analysis: {
@@ -3306,14 +3306,14 @@ def sync_do_face_recognition(type: str):
                                         group: string
                                         gender: string
                                         expression: string
-                                        mask: string  口罩识别结果(masked、unmasked、not masked well)
-                                        glass: string 眼镜识别结果(grayglass、normalglass、noglass)
+                                        mask: string  mask result (masked, unmasked, not masked well)
+                                        glass: string glasses result (grayglass, normalglass, noglass)
                                     }
-                            quantity: integer数量 (整数)
+                            quantity: integer count
                         }
-                    timestamp:integer (int64)任务时间戳
-                    status: string状态
-                    msg: string提示信息
+                    timestamp:integer (int64) task timestamp
+                    status: string state
+                    msg: string message
                 }
     """
     timestamp = int(time.time())
@@ -3328,10 +3328,10 @@ def sync_do_face_recognition(type: str):
     return tasks.result()
 
 def start_gesture_recognition(timestamp: int = 0):
-    """开始手势识别
+    """Start the gesture recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3346,10 +3346,10 @@ def start_gesture_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'hand',type='gesture',operation='start',timestamp = timestamp)
 
 def stop_gesture_recognition(timestamp: int = 0):
-    """停止手势识别
+    """Stop the gesture recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3364,17 +3364,17 @@ def stop_gesture_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'hand',type='gesture',operation='stop',timestamp = timestamp)
 
 def sync_do_gesture_recognition():
-    """执行手势识别,识别完成后返回
+    """Run the gesture recognition and return when it finishes
 
     Note:
-        可能的返回值及含义如下。
+        Possible return values and their meaning:
         ok	    OK
-        good	点赞
-        bad	    差评
-        victory	胜利
-        heart_hand_sign	比心
-        digital_6_gesture   比6
-        none    (未识别到)
+        good	thumbs up
+        bad	    thumbs down
+        victory	victory
+        heart_hand_sign	finger heart
+        digital_6_gesture   sign of the number 6
+        none    (nothing recognised)
 
     Returns:
            Dict:
@@ -3403,10 +3403,10 @@ def sync_do_gesture_recognition():
     return tasks.result()
 
 def start_color_recognition(timestamp: int = 0):
-    """开始颜色识别
+    """Start the colour recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3421,10 +3421,10 @@ def start_color_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'color',type="color_detect",operation='start',timestamp = timestamp)
 
 def stop_color_recognition(timestamp: int = 0):
-    """停止颜色识别
+    """Stop the colour recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3439,28 +3439,28 @@ def stop_color_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'color',type="color_detect",operation='stop',timestamp = timestamp)
 
 def sync_do_color_recognition():
-    """执行颜色识别,识别完成后返回
+    """Run the colour recognition and return when it finishes
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer返回码，0表示正常
-                    type:string消息类型。 一次只返回一种类型的数据。 type 允许的值为:recognition,tracking,gender,age_group,quantity,color_detect,age,expression
+                    code: integer return code, 0 = OK
+                    type:string message type. Only one type of data is returned at a time. Allowed values: recognition,tracking,gender,age_group,quantity,color_detect,age,expression
                     data:
                           {
                             color:
                                 [
-                                    所有可返回的颜色列表, 列表值有none、black、gray、white、red、orange、yellow、green、cyan、blue、purple
+                                    list of colours, among none, black, gray, white, red, orange, yellow, green, cyan, blue, purple
                                     {
                                         name:string
                                     }
                                 ]
                         }
-                    timestamp:integer (int64)任务时间戳
-                    status: string状态
-                    msg: string提示信息
+                    timestamp:integer (int64) task timestamp
+                    status: string state
+                    msg: string message
                 }
     """
     timestamp = int(time.time())
@@ -3475,10 +3475,10 @@ def sync_do_color_recognition():
     return tasks.result()
 
 def start_object_recognition(timestamp: int = 0):
-    """开始物体识别
+    """Start the object recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3493,10 +3493,10 @@ def start_object_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'object',type="recognition",operation='start',timestamp = timestamp)
 
 def stop_object_recognition(timestamp: int = 0):
-    """停止物体识别
+    """Stop the object recognition
 
     Args:
-        timestamp(int):任务时间戳
+        timestamp(int): task timestamp
 
     Returns:
            Dict:
@@ -3511,26 +3511,26 @@ def stop_object_recognition(timestamp: int = 0):
     return __control_visual_task(option = 'object',type="recognition",operation='stop',timestamp = timestamp)
 
 def sync_do_object_recognition():
-    """执行物体识别,识别完成后返回
+    """Run the object recognition and return when it finishes
 
     Returns:
            Dict:
            e.g::
  
                 {
-                    code: integer返回码，0表示正常
-                    type:string消息类型。 一次只返回一种类型的数据。 type 允许的值为:recognition,tracking,gender,age_group,quantity,color_detect,age,expression
+                    code: integer return code, 0 = OK
+                    type:string message type. Only one type of data is returned at a time. Allowed values: recognition,tracking,gender,age_group,quantity,color_detect,age,expression
                     data:
                           {
                             recognition:
                                         {
                                             name:string
                                         }
-                            quantity: integer数量 (整数)
+                            quantity: integer count
                         }
-                    timestamp:integer (int64)任务时间戳
-                    status: string状态
-                    msg: string提示信息
+                    timestamp:integer (int64) task timestamp
+                    status: string state
+                    msg: string message
                 }
     """
     timestamp = int(time.time())
@@ -3545,13 +3545,13 @@ def sync_do_object_recognition():
     return tasks.result()
 
 def do_face_entry(name:str):
-    """进行人脸录入
+    """Register a face
 
     Args:
-        name(str):录入的人名
+        name(str):name of the person
 
     Returns:
-        bool: (True 执行成功  False 执行失败)
+        bool: (True = success, False = failure)
 
     """
     res = take_vision_photo()
@@ -3562,14 +3562,14 @@ def do_face_entry(name:str):
     get_vision_photo(res["data"]["name"], path)
     photo = path + res["data"]["name"]
     photo_name = res["data"]["name"]
-    #上传人脸样本到数据库
+    # upload the face sample to the database
     res = upload_vision_photo_sample(photo)
-    if os.path.exists(photo) and os.path.isfile(photo):  # 如果文件存在
+    if os.path.exists(photo) and os.path.isfile(photo):  # if the file exists
         os.remove(photo)
     if not __resIsSuccess(res):
         logging.error("do face entry failed error code = %d msg = %s",res.get("code",-1),res.get("msg","unknow error"))
         return False
-    #为图片数据打tag
+    # tag the picture
     res = set_vision_tag([photo_name],name)
     if not __resIsSuccess(res):
         logging.error("do face entry failed error code = %d msg = %s",res.get("code",-1),res.get("msg","unknow error"))
@@ -3578,9 +3578,9 @@ def do_face_entry(name:str):
 
 
 def delete_vision_photo(name: str):
-    """删除指定名称的图片
+    """Delete a picture
 
-    用户拍照默认存储目录：/tmp/photo
+    Default folder of the pictures: /tmp/photo
 
     Returns:
            Dict:
@@ -3603,14 +3603,14 @@ def delete_vision_photo(name: str):
 
 
 def get_vision_photo(name: str, savePath: str = "./"):
-    """获取指定名称的照片，并保存到特定路径下面
+    """Get a picture and save it to the given path
 
     Args:
-        name(str):照片名
-        path(str):照片本地存储路径。
+        name(str):picture name
+        path(str):local path where it is saved.
 
     Returns:
-           data:图片内容
+           data:picture content
 
     """
     visions_url = basic_url+"visions/photos"
@@ -3623,12 +3623,12 @@ def get_vision_photo(name: str, savePath: str = "./"):
 
 
 def take_vision_photo(resolution: str = "640x480"):
-    """拍一张照片
+    """Take a picture
 
-    默认存储路径为/tmp/photo
+    Saved in /tmp/photo by default
 
     Args:
-        resolution(str):照片分辨率。 默认拍照分辨率为”640x480”，最大拍照分辨率为1920x1080
+        resolution(str):picture resolution. Default "640x480", maximum 1920x1080
 
     Returns:
            Dict:
@@ -3636,7 +3636,7 @@ def take_vision_photo(resolution: str = "640x480"):
  
                 {
                     "code": 0,
-                    "data": {name:string 拍摄的照片名},
+                    "data": {name:string  name of the picture taken},
                     "msg": "Success"
                 }
 
@@ -3650,7 +3650,7 @@ def take_vision_photo(resolution: str = "640x480"):
 
 
 def get_vision_photo_list():
-    """获取机器人照片列表
+    """Get the list of pictures
 
     Returns:
            Dict:
@@ -3666,7 +3666,7 @@ def get_vision_photo_list():
                                      "name": "name"
                                  }
                             ],
-                    msg: string提示信息
+                    msg: string message
                 }
 
     """
@@ -3677,10 +3677,10 @@ def get_vision_photo_list():
 
 
 def delete_vision_photo_sample(name: str):
-    """删除指定名称的样本照片
+    """Delete a sample picture
 
     Args:
-        name(str):需要删除的样本照片名称
+        name(str):name of the sample picture to delete
 
     Returns:
            Dict:
@@ -3703,7 +3703,7 @@ def delete_vision_photo_sample(name: str):
 
 
 def get_vision_photo_samples():
-    """获取样本照片列表
+    """Get the list of sample pictures
 
     Returns:
            Dict:
@@ -3719,7 +3719,7 @@ def get_vision_photo_samples():
                                      "name": "name"
                                  }
                             ],
-                    msg: string提示信息
+                    msg: string message
                 }
 
     """
@@ -3730,14 +3730,14 @@ def get_vision_photo_samples():
 
 
 def upload_vision_photo_sample(filePath: str):
-    """上传样本图片到特定文件夹
+    """Upload a sample picture
 
-    默认Sample文件夹
+    To the Sample folder by default
 
     Parameters
     ----------
     filePath:str
-        需要上传的文件路径
+        path of the file to upload
 
     Returns
     -------
@@ -3760,12 +3760,12 @@ def upload_vision_photo_sample(filePath: str):
 
 
 def open_vision_stream(resolution: str = "640x480"):
-    """打开摄像头网络视频流
+    """Open the camera's network video stream
 
-    用户可以通过浏览器直接接收视频．视频将以mjpg格式通过http的形式发布url: http://机器人ip地址:8000。
+    The video can be watched in a browser; it is published over HTTP as mjpg at http://<robot IP>:8000.
 
     Args:
-        resolution(str):视频分辨率。默认视频分辨率为640x480
+        resolution(str):video resolution, default 640x480
 
     Returns:
            Dict:
@@ -3787,7 +3787,7 @@ def open_vision_stream(resolution: str = "640x480"):
 
 
 def close_vision_stream():
-    """关闭摄像头网络视频流
+    """Close the camera's network video stream
 
     Returns:
            Dict:
@@ -3807,11 +3807,11 @@ def close_vision_stream():
 
 
 def delete_vision_tag(tag: str,mode:str = "all"):
-    """删除指定标签
+    """Delete a tag
 
     Args:
-        tag(str):标签名称。
-        mode(str):选择只移除标签或者标签下的所有样本(包括标签), tags为只移除标签样本保留, all为样本和标签都删除, 默认删除标签下的所有样本(包括标签)
+        tag(str):tag name.
+        mode(str):tags = remove only the tag and keep the samples; all (default) = delete the samples and the tag
     Returns:
            Dict:
            e.g::
@@ -3833,7 +3833,7 @@ def delete_vision_tag(tag: str,mode:str = "all"):
 
 
 def get_vision_tags():
-    """获取样本标签列表
+    """Get the list of sample tags
 
     Returns:
            Dict:
@@ -3879,13 +3879,13 @@ def get_vision_tags():
 
 
 def set_vision_tag(resources: List[str], tag: str):
-    """给已有样本图片打标签
+    """Tag existing sample pictures
 
-    打标签前请先上传样本图片
+    The sample pictures have to be uploaded first
 
     Args:
-        resources(List[str]):需要打标签的样本图片名称列表。
-        tag(str):标签名称
+        resources(List[str]):names of the sample pictures to tag.
+        tag(str):tag name
 
     Returns:
            Dict:
@@ -3907,19 +3907,19 @@ def set_vision_tag(resources: List[str], tag: str):
 
 def do_visions_visible(operation, task):
     """
-	开启或关闭视觉任务视频流
-	参数
-	operation (str) - 操作类型：start-开启，stop-关闭
-	task (str) - 视频流任务类型：face_recognition_remote-人脸识别/ face_attribute_remote-人脸分析/ color_detect_remote-颜色检测/ object_recognition_remote-物体识别/ gesture_recognition_remote-手势识别/apriltag_recognition_remote-apriltag识别
-	返回类型 dict
-	返回说明
+	Open or close the video stream of a vision task
+	Parameters
+	operation (str) - operation: start or stop
+	task (str) - stream of the vision task: face_recognition_remote (face recognition) / face_attribute_remote (face analysis) / color_detect_remote (colour detection) / object_recognition_remote (object recognition) / gesture_recognition_remote (gesture recognition) /apriltag_recognition_remote (AprilTag recognition)
+	Return type: dict
+	Returns
 	{
-    	code:integer 返回码：0表示正常
+    	code:integer  return code: 0 = OK
     	data:
         {
-            url:str 视频流的URL地址
+            url:str URL of the video stream
         }
-    	msg:string 提示信息
+    	msg:string  message
 	}
     """
     vision_visible_url = basic_url + "visions_visible"
@@ -3937,11 +3937,11 @@ def do_visions_visible(operation, task):
 
 def show_visions_result(operation):
     """
-	显示视觉任务视频流
-	参数
-	task (str) - 视频流任务类型：face_recognition_remote-人脸识别/ face_attribute_remote-人脸分析/ color_detect_remote-颜色检测/ object_recognition_remote-物体识别/ gesture_recognition_remote-手势识别/ apriltag_recognition_remote-apriltag识别
-	返回类型 stream(mjpeg)
-	返回说明 视频流弹窗
+	Show the video stream of a vision task
+	Parameters
+	task (str) - stream of the vision task: face_recognition_remote (face recognition) / face_attribute_remote (face analysis) / color_detect_remote (colour detection) / object_recognition_remote (object recognition) / gesture_recognition_remote (gesture recognition) / apriltag_recognition_remote (AprilTag recognition)
+	Return type: stream(mjpeg)
+	Returns: a window with the video stream
     """
     global ip
     counter = 0
@@ -4018,10 +4018,10 @@ def show_visions_result(operation):
 
 
 def stop_subscribe_motion(url: str):
-    """停止运动控制状态信息订阅
+    """Unsubscribe from the motion state
 
     Args:
-        url(str):需要停止的订阅的接收地址
+        url(str):receiving address of the subscription to stop
 
     Returns:
            Dict:
@@ -4044,11 +4044,11 @@ def stop_subscribe_motion(url: str):
 
 
 def start_subscribe_motion(url: str, timeout: int = 10):
-    """订阅运动控制状态信息
+    """Subscribe to the motion state
 
     Args:
-        url(str):订阅的接收地址
-        timeout(int):订阅超时的时间，单位：秒Default: 10  minimum:1 maximum:60
+        url(str):receiving address of the subscription
+        timeout(int):subscription timeout, s. Default: 10  minimum:1 maximum:60
 
     Returns:
            Dict:
@@ -4071,10 +4071,10 @@ def start_subscribe_motion(url: str, timeout: int = 10):
 
 
 def stop_subscribe_motion_gait(url: str):
-    """停止步态运动控制状态信息订阅
+    """Unsubscribe from the gait state
 
     Args:
-        url(str):需要停止的订阅的接收地址
+        url(str):receiving address of the subscription to stop
 
     Returns:
            Dict:
@@ -4097,11 +4097,11 @@ def stop_subscribe_motion_gait(url: str):
 
 
 def start_subscribe_motion_gait(url: str, timeout: int = 10):
-    """订阅步态运动控制状态信息
+    """Subscribe to the gait state
 
     Args:
-        url(str):订阅的接收地址
-        timeout(int):订阅超时的时间，单位：秒Default: 10  minimum:1 maximum:60
+        url(str):receiving address of the subscription
+        timeout(int):subscription timeout, s. Default: 10  minimum:1 maximum:60
 
     Returns:
            Dict:
@@ -4124,13 +4124,13 @@ def start_subscribe_motion_gait(url: str, timeout: int = 10):
 
 
 def stop_subscribe_sensor(url, type, id=0, slot=0):
-    """停止传感器订阅服务。
+    """Unsubscribe from a sensor.
 
     Args:
-        url(str):订阅的接收地址
-        type(str):传感器类型，可选取值（gyro, ultrasonic, environment, infrared, touch, pressure）
-        id(int):minimum:1 maximum:126传感器地址，可不填
-        slot(int):maximum:6传感器槽位号
+        url(str):receiving address of the subscription
+        type(str):sensor type (gyro, ultrasonic, environment, infrared, touch, pressure)
+        id(int):minimum:1 maximum:126 sensor address, optional
+        slot(int):maximum:6 sensor slot
 
     Returns:
            Dict:
@@ -4157,15 +4157,15 @@ def stop_subscribe_sensor(url, type, id=0, slot=0):
 
 
 def start_subscribe_sensor(url: str, type: str, id=0, slot=0, timeval=100, timeout=10):
-    """订阅传感器消息
+    """Subscribe to a sensor
 
     Args:
-        url(str):订阅的接收地址
-        type(str): 传感器类型，取值如下：gyro, ultrasonic, environment, infrared, touch, pressure
-        id(int):传感器地址，可不填 minimum:1 maximum:126
-        slot(int):传感器槽位号 maximum:6
-        timeval(int):上报的最短时间间隔，单位ms minimum:100 maximum:5000
-        timeout(int):订阅的最大重试时间，单位：秒 Default 10 minimum:1 maximum:60
+        url(str):receiving address of the subscription
+        type(str): sensor type, one of: gyro, ultrasonic, environment, infrared, touch, pressure
+        id(int): sensor address, optional minimum:1 maximum:126
+        slot(int): sensor slot maximum:6
+        timeval(int):minimum reporting interval, ms. minimum:100 maximum:5000
+        timeout(int): maximum retry time, s. Default 10 minimum:1 maximum:60
 
     Returns:
            Dict:
@@ -4192,11 +4192,11 @@ def start_subscribe_sensor(url: str, type: str, id=0, slot=0, timeval=100, timeo
 
 
 def stop_subscribe_vision(url: str, type: str):
-    """停止指定视觉任务订阅
+    """Unsubscribe from a vision task
 
     Args:
-        type(str):消息类型。type 允许上传的值有 face_recognition, object_recognition, gender, age, age_group, face_quantity, expression, color_detect
-        url(str):订阅的接收地址
+        type(str):message type. Allowed values: face_recognition, object_recognition, gender, age, age_group, face_quantity, expression, color_detect
+        url(str):receiving address of the subscription
 
     Returns:
            Dict:
@@ -4219,13 +4219,13 @@ def stop_subscribe_vision(url: str, type: str):
 
 
 def start_subscribe_vision(url: str, type: str, timeout:int=10):
-    """订阅指定视觉任务消息
+    """Subscribe to a vision task
 
     Args:
-        type(str):消息类型。type 允许上传的值有
+        type(str):message type. Allowed values:
         face_recognition, object_recognition, gender, age, age_group, face_quantity, expression, color_detect
-        url(str): 订阅的接收地址
-        timeout(int):minimum:1 maximum:60订阅的最大重试时间，单位：秒 Default 10
+        url(str): receiving address of the subscription
+        timeout(int):minimum:1 maximum:60 maximum retry time, s. Default 10
 
     Returns:
            Dict:
@@ -4248,10 +4248,10 @@ def start_subscribe_vision(url: str, type: str, timeout:int=10):
 
 
 def stop_subscribe_voice_asr(url: str):
-    """停止订阅语义理解消息
+    """Unsubscribe from the speech understanding
 
     Args:
-        url(str):需要停止的订阅的接收地址
+        url(str):receiving address of the subscription to stop
 
     Returns:
            Dict:
@@ -4274,11 +4274,11 @@ def stop_subscribe_voice_asr(url: str):
 
 
 def start_subscribe_voice_asr(url: str, timeout: int = 10):
-    """订阅语义理解消息
+    """Subscribe to the speech understanding
 
     Args:
-        url(str):需要停止的订阅的接收地址
-        timeout(int):订阅超时的时间，单位：秒Default: 10 minimum:1 maximum:60
+        url(str):receiving address of the subscription to stop
+        timeout(int):subscription timeout, s. Default: 10 minimum:1 maximum:60
 
     Returns:
            Dict:
@@ -4301,10 +4301,10 @@ def start_subscribe_voice_asr(url: str, timeout: int = 10):
 
 
 def stop_subscribe_voice_iat(url: str):
-    """停止订阅语音听写消息
+    """Unsubscribe from the dictation
 
     Args:
-        url(str):需要停止的订阅的接收地址
+        url(str):receiving address of the subscription to stop
 
     Returns:
            Dict:
@@ -4327,11 +4327,11 @@ def stop_subscribe_voice_iat(url: str):
 
 
 def start_subscribe_voice_iat(url: str, timeout=10):
-    """订阅语音听写消息
+    """Subscribe to the dictation
 
     Args:
-        url(str):需要停止的订阅的接收地址
-        timeout(int):订阅超时的时间，单位：秒Default: 10 minimum:1 maximum:60
+        url(str):receiving address of the subscription to stop
+        timeout(int):subscription timeout, s. Default: 10 minimum:1 maximum:60
 
     Returns:
            Dict:
@@ -4354,10 +4354,10 @@ def start_subscribe_voice_iat(url: str, timeout=10):
 
 
 def stop_subscribe_voice_tts(url: str):
-    """停止订阅语音播报消息
+    """Unsubscribe from the speech synthesis
 
     Args:
-        url(str):需要停止的订阅的接收地址
+        url(str):receiving address of the subscription to stop
 
     Returns:
            Dict:
@@ -4380,7 +4380,7 @@ def stop_subscribe_voice_tts(url: str):
 
 
 def start_subscribe_voice_tts(url: str, timeout: int = 10):
-    """订阅语音播报消息
+    """Subscribe to the speech synthesis
 
     Returns:
            Dict:
@@ -4404,7 +4404,7 @@ def start_subscribe_voice_tts(url: str, timeout: int = 10):
 
 @unique
 class GamepadKey(Enum):
-    """蓝牙手柄按键名
+    """Buttons of the Bluetooth gamepad
 
     :meta private:
     """
@@ -4440,7 +4440,7 @@ class GamepadKey(Enum):
     RESERVE = "key_RESERVE"
 
 class GamepadKeymap():
-    """手柄按键和动作文件映射
+    """Mapping between a gamepad button and a motion file
 
     :meta private:
 
@@ -4470,7 +4470,7 @@ class GamepadKeymap():
 
 
 def get_gamepad_keymap():
-    """获取蓝牙手柄按键和动作文件映射关系
+    """Get the mapping between the gamepad buttons and the motion files
     Args:
 
     Returns:
@@ -4497,18 +4497,18 @@ def get_gamepad_keymap():
 
 
 def set_gamepad_keymap(key_name: GamepadKey, hts_name: str, long_press: bool = False):
-    """设置单个按键的动作
+    """Set the motion of one button
 
       Args:
-          key_name(GamepadKey): 按键名称
-          hts_name(str): 动作文件名
-          long_press(bool): 是否需要长按
+          key_name(GamepadKey): button name
+          hts_name(str): motion file name
+          long_press(bool): whether a long press is needed
       Returns:
              json: 
              e.g::
                   {
-                      code: integer (int32)返回码，0表示正常
-                      msg: string提示信息
+                      code: integer (int32) return code, 0 = OK
+                      msg: string message
                    }
 
     """
@@ -4516,17 +4516,17 @@ def set_gamepad_keymap(key_name: GamepadKey, hts_name: str, long_press: bool = F
 
 
 def set_gamepad_keymaps(keymaps: List[GamepadKeymap]):
-    """设置多个按键的动作
+    """Set the motions of several buttons
 
       Args:
-          keymaps(List[GamepadKeymap]): 按键映射对象列表
+          keymaps(List[GamepadKeymap]): list of button mappings
 
       Returns:
              json: 
              e.g::
                   {
-                      code: integer (int32)返回码，0表示正常
-                      msg: string提示信息
+                      code: integer (int32) return code, 0 = OK
+                      msg: string message
                    }
 
     """
@@ -4549,17 +4549,17 @@ def set_gamepad_keymaps(keymaps: List[GamepadKeymap]):
 
 
 def reset_gamepad_keymap(key_name: GamepadKey):
-    """重置单个按键到默认配置
+    """Reset one button to its default
 
       Args:
-          key_name(GamepadKey): 按键名
+          key_name(GamepadKey): button name
 
       Returns:
              json: 
              e.g::
                   {
-                      code: integer (int32)返回码，0表示正常
-                      msg: string提示信息
+                      code: integer (int32) return code, 0 = OK
+                      msg: string message
                    }
 
     """
@@ -4567,17 +4567,17 @@ def reset_gamepad_keymap(key_name: GamepadKey):
 
 
 def reset_gamepad_keymaps(key_name_list: List[GamepadKey] = None, reset_all: bool = False):
-    """重置多个按键或者全部按键到默认配置
+    """Reset several buttons, or all of them, to their defaults
 
       Args:
-          key_name_list(List[GamepadKey]): 按键名列表
-          reset_all(bool): 是否重置全部按键，默认False
+          key_name_list(List[GamepadKey]): list of button names
+          reset_all(bool): whether to reset all the buttons, default False
       Returns:
              json: 
              e.g::
                   {
-                      code: integer (int32)返回码，0表示正常
-                      msg: string提示信息
+                      code: integer (int32) return code, 0 = OK
+                      msg: string message
                    }
 
     """
@@ -4739,7 +4739,7 @@ def __resIsSuccess(res):
 
 @unique
 class ChargingState(Enum):
-    """机器人充电状态
+    """Charging state of the robot
 
     :meta private:
     """
@@ -4749,7 +4749,7 @@ class ChargingState(Enum):
 
 @unique
 class RobotLanguage(Enum):
-    """机器人语言
+    """Language of the robot
 
     :meta private:
     """
@@ -4760,7 +4760,7 @@ class RobotLanguage(Enum):
 
 @unique
 class RobotButtonLedColor(Enum):
-    """机器人胸口按钮灯颜色
+    """colour of the chest button LED
 
     :meta private:
     """
@@ -4774,7 +4774,7 @@ class RobotButtonLedColor(Enum):
 
 @unique
 class RobotButtonLedMode(Enum):
-    """机器人胸口按钮灯模式（开，关，呼吸，闪烁）
+    """Mode of the chest button LED (on, off, breath, blink)
 
     :meta private:
     """
@@ -4785,7 +4785,7 @@ class RobotButtonLedMode(Enum):
 
 @unique
 class RobotEyeLedColor(Enum):
-    """机器人摄像头指示灯颜色
+    """Colour of the camera LED
 
     :meta private:
     """
@@ -4795,7 +4795,7 @@ class RobotEyeLedColor(Enum):
 
 @unique
 class RobotEyeLedMode(Enum):
-    """机器人摄像头指示灯模式（开，关，闪烁）
+    """Mode of the camera LED (on, off, blink)
 
     :meta private:
     """
@@ -4807,41 +4807,41 @@ class RobotEyeLedMode(Enum):
 #raise | crouch | stretch | come on | wave | bend | walk | turn around | head | bow
 @unique
 class RobotBuiltInMotion(Enum):
-    """机器人内置动作
+    """Built-in motions
 
     :meta private:
     """
-    #重置
+    # reset
     reset = "reset"
-    #举手
+    # raise a hand
     handsUp = "raise"
-    #蹲下
+    # crouch
     crouch = "crouch"
-    #挑衅
+    # provoke ("come on")
     comeOn = "come on"
-    #舒展手
+    # stretch the arms
     stretch = "stretch"
-    #摆手
+    # wave
     wave = "wave"
-    #弯腿
+    # bend the leg
     bend = "bend"
-    #行走
+    # walk
     walk = "walk"
-    #转弯
+    # turn
     turnAround = "turn around"
-    #转头
+    # turn the head
     head = "head"
-    #鞠躬
+    # bow
     bow = "bow"
 
 @unique
 class RobotMotionDirection(Enum):
-    """机器人内置动作运行方向
+    """Direction of the built-in motions
 
     :meta private:
 
     Note:
-        手腿运动表示左右手或左右腿，头部运动或行走表示运动方向
+        For arms and legs, left or right limb; for the head or walking, direction of the movement
     """
     none = ""
     left = "left"
@@ -4852,7 +4852,7 @@ class RobotMotionDirection(Enum):
 
 @unique
 class RobotMotionSpeed(Enum):
-    """机器人动作运行速度
+    """Speed of the motions
 
     :meta private:
     """
@@ -4864,90 +4864,90 @@ class RobotMotionSpeed(Enum):
 
 @unique
 class RobotFaceRecognitionType(Enum):
-    """机器人人脸识别类型
+    """Types of face recognition
 
     :meta private:
     """
-    #头部追踪人脸
+    # the head tracks the face
     tracking = "tracking"
-    #识别是谁
+    # who it is
     recognition = "recognition"
-    #识别数量
+    # how many
     quantity = "quantity"
-    #识别年龄区间
+    # age group
     age_group = "age_group"
-    #识别性别
+    # gender
     gender = "gender"
-    #识别年龄
+    # age
     age = "age"
-    #识别表情
+    # expression
     expression = "expression"
-    #识别口罩
+    # mask
     mask = "mask"
-    #识别眼镜
+    # glasses
     glass = "glass"
 
 
 @unique
 class RobotJointType(Enum):
-    """机器人关节类型
+    """Joints of the robot
     
     :meta private:
     """
-    #右肩转动关节
+    # right shoulder roll joint
     No1 = "RightShoulderRoll"
-    #右肩弯曲关节
+    # right shoulder flex joint
     No2 = "RightShoulderFlex"
-    #右肘弯曲关节
+    # right elbow flex joint
     No3 = "RightElbowFlex"
-    #左肩转动关节
+    # left shoulder roll joint
     No4 = "LeftShoulderRoll"
-    #左肩弯曲关节
+    # left shoulder flex joint
     No5 = "LeftShoulderFlex"
-    #左肘弯曲关节
+    # left elbow flex joint
     No6 = "LeftElbowFlex"
-    #右臀部左右转动关节
+    # right hip left/right joint
     No7 = "RightHipLR"
-    #右臀部前后转动关节
+    # right hip forwards/backwards joint
     No8 = "RightHipFB"
-    #右膝盖转动关节
+    # right knee joint
     No9 = "RightKneeFlex"
-    #右脚踝前后转动关节
+    # right ankle forwards/backwards joint
     No10 = "RightAnkleFB"
-    #右脚踝左右转动关节
+    # right ankle left/right joint
     No11 = "RightAnkleUD"
-    #左臀部左右转动关节
+    # left hip left/right joint
     No12 = "LeftHipLR"
-    #左臀部前后转动关节
+    # left hip forwards/backwards joint
     No13 = "LeftHipFB"
-    #左膝盖转动关节
+    # left knee joint
     No14 = "LeftKneeFlex"
-    #左脚踝前后转动关节
+    # left ankle forwards/backwards joint
     No15 = "LeftAnkleFB"
-    #左脚踝左右转动关节
+    # left ankle left/right joint
     No16 = "LeftAnkleUD"
-    #脖子转动关节
+    # neck joint
     No17 = "NeckLR"
 
 
 class RobotJointInfo():
-    """关节信息
+    """Joint information
 
     :meta private:
 
     Note:
-        ID1/2/3/4/5/6/9/10/14/15舵机可运行角度范围为0-180,超出范围运动存在风险.
-        ID7舵机可运行角度范围为0-120,超出范围运动存在风险.
-        ID8舵机可运行角度范围为10-180,超出范围运动存在风险.
-        ID11舵机可运行角度范围为65-180,超出范围运动存在风险.
-        ID12舵机可运行角度范围为60-180,超出范围运动存在风险.
-        ID13舵机可运行角度范围为0-170,超出范围运动存在风险.
-        ID16舵机可运行角度范围为0-115,超出范围运动存在风险.
-        ID17舵机可运行角度范围为15-165,超出范围运动存在风险.
+        ID1/2/3/4/5/6/9/10/14/15: the range of the servo is 0-180; moving beyond it is risky.
+        ID7: the range of the servo is 0-120; moving beyond it is risky.
+        ID8: the range of the servo is 10-180; moving beyond it is risky.
+        ID11: the range of the servo is 65-180; moving beyond it is risky.
+        ID12: the range of the servo is 60-180; moving beyond it is risky.
+        ID13: the range of the servo is 0-170; moving beyond it is risky.
+        ID16: the range of the servo is 0-115; moving beyond it is risky.
+        ID17: the range of the servo is 15-165; moving beyond it is risky.
     """
     def __init__(self,jointType,angel:int):
         if isinstance(jointType,str):
-            strlist = jointType.split('_')	# 用_分割str字符串，并保存到列表
+            strlist = jointType.split('_')	# split the string at _ into a list
             newStrList = []
             newStr = ""
             if len(strlist)==1:
@@ -4965,7 +4965,7 @@ class RobotJointInfo():
         self.angel = angel
 
 
-#动作帧
+# motion frame
 class RobotActionFrame():
     def __init__(self,actionFrame:Dict):
         self._actionFrame = {}
@@ -4995,7 +4995,7 @@ class RobotActionFrame():
          self._actionFrame.pop(jointType.value)
 
 class RobotBatteryInfo():
-    """机器人电源信息
+    """Battery information
 
     :meta private:
     """
@@ -5023,7 +5023,7 @@ class RobotBatteryInfo():
 
 
 class RobotVersionInfo():
-    """机器人版本信息
+    """Version information
 
     :meta private:
     """
@@ -5056,7 +5056,7 @@ class RobotVersionInfo():
 
 
 class RobotLedInfo():
-    """机器人LED信息
+    """LED information
 
     :meta private:
     """
@@ -5091,7 +5091,7 @@ class RobotLedInfo():
         return self._eyeLedMode
 
 class RobotAsrResult():
-    """机器人ASR识别结果
+    """Result of the ASR (speech recognition)
 
     :meta private:
     """
@@ -5117,7 +5117,7 @@ class RobotAsrResult():
         return self._answer
 
 class RobotVisualTaskResult():
-    """机器人视觉识别结果
+    """Result of the vision recognition
 
     :meta private:
     """
@@ -5199,7 +5199,7 @@ class RobotVisualTaskResult():
 ######## Yanshee Voice Class ##################################
 
 class Voice(object):
-    """通过Voice语音类来控制Yanshee机器人实现语音识别、自然语言处理和TTS等功能的接口类
+    """Interface to Yanshee's speech recognition, natural language processing and TTS
 
     """
     def __init__(self):
@@ -5211,15 +5211,15 @@ class Voice(object):
         return res
     ################ ASR #############
     def stop_voice_asr(self):
-        """停止语音听写
+        """Stop the dictation
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
-                        msg: string提示信息
+                        code: integer (int32) return code, 0 = OK
+                        msg: string message
                     }
 
         """
@@ -5229,21 +5229,21 @@ class Voice(object):
         return res
 
     def get_voice_asr(self):
-        """获取语音听写结果
+        """Get the result of the dictation
 
         Returns:
             Dict:
             e.g::
      
                 {
-                        code: integer (int32)返回码，0表示正常
-                        status: string  idle 非执行状态 run 正在运行
-                        timestamp: integer (int32)时间戳, Unix标准时间
+                        code: integer (int32) return code, 0 = OK
+                        status: string  idle = not running, run = running
+                        timestamp: integer (int32) timestamp, Unix time
                         data:
                                                     {
-                                语音听写返回数据
+                                Data returned by the dictation
                             }
-                        msg:string提示信息
+                        msg:string message
                     }
 
         """
@@ -5258,12 +5258,12 @@ class Voice(object):
         return res
 
     def start_voice_asr(self,timestamp: int = 0):
-        """开始语音听写
+        """Start the dictation
 
-        当语音听写处于工作状态时，需要先停止当前的语音听写。
+        If it is already running it has to be stopped first.
 
         Args:
-            timestamp: integer (int32)时间戳, Unix标准时间
+            timestamp: integer (int32) timestamp, Unix time
 
         Returns:
             Dict:
@@ -5284,10 +5284,10 @@ class Voice(object):
         return res
 
     def sync_do_voice_asr_value(self):
-        """执行一次语音听写并获得返回结果(便利方法)。
+        """Run the dictation once and return the result (convenience method).
 
         Returns:
-            str:识别到的内容
+            str:recognised text
 
         """
         timestamp = int(time.time())
@@ -5317,21 +5317,21 @@ class Voice(object):
         return result
 
     def sync_do_voice_asr(self):
-        """执行一次语音听写并获得返回结果。
+        """Run the dictation once and return the result.
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
-                        status:string idle 非执行状态run 正在运行
-                        timestamp:integer (int32)时间戳, Unix标准时间
+                        code: integer (int32) return code, 0 = OK
+                        status:string idle = not running, run = running
+                        timestamp:integer (int32) timestamp, Unix time
                         data:
                            {
-                                语音听写返回内容数据
+                                Data returned by the dictation
                             }
-                        msg: string提示信息
+                        msg: string message
                 }
 
         """
@@ -5349,20 +5349,20 @@ class Voice(object):
 
     ################ ASR Offline #############
     def delete_voice_asr_offline_syntax(self,grammar: str):
-        """删除指定离线语法名称下的所有配置
+        """Delete the whole configuration of an offline grammar
 
-        可以先获取系统所有的离线语法名称，请注意系统默认的离线语法名称为defaut, 它不可以通过API来添加，删除以及修改
+        The names of the offline grammars can be listed first. The system's default one is called "defaut" and cannot be added, deleted or changed through the API
 
         Args:
-            grammar：需要删除配置的语法名称。
+            grammar: name of the grammar to delete.
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
-                        msg: string提示信息
+                        code: integer (int32) return code, 0 = OK
+                        msg: string message
                     }
 
         """
@@ -5374,32 +5374,32 @@ class Voice(object):
         return res
 
     def get_voice_asr_offline_syntax(self,grammar: str):
-        """获取指定语法名称下的所有配置
+        """Get the whole configuration of a grammar
 
         Args:
-            grammar(str):需要获得配置结构的语法名称。
+            grammar(str):name of the grammar.
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        grammar:string定义语法名称,请输入纯字母
+                        grammar:string grammar name, letters only
                         slot:
                             [
-                                声明槽,内容为字母不数字。所有的操作符及关键词均为半角字符,不支持全角字符。
+                                Slot declaration, letters or digits. Operators and keywords must be half-width characters; full-width ones are not supported.
                                                             {
-                                    name:string槽名称
+                                    name:string slot name
                                 }
                             ]
-                        start:string     定义开始规则,内容为字母不数字。所有的操作符及关键词均为半角字符,不支持全角字符。
-                        startinfo:string 定义开始规则详细内容
+                        start:string     start rule, letters or digits. Operators and keywords must be half-width characters; full-width ones are not supported.
+                        startinfo:string details of the start rule
                         rule:
                             [
-                                所有的离线语法规则
+                                All the rules of the offline grammar
                                                             {
-                                    name: string表示规则名称
-                                    value:string表示规则内容
+                                    name: string rule name
+                                    value:string rule content
                                 }
                             ]
                     }
@@ -5412,7 +5412,7 @@ class Voice(object):
                     "rule": [
                                 {
                                     "name": "ok",
-                                    "value": "我想|我要|请|帮我|我想要|请帮我"
+                                    "value": "I want|I need|please|help me|I would like|please help me"
                                 }
                             ],
                     "slot": [
@@ -5432,10 +5432,10 @@ class Voice(object):
         return res
 
     def create_voice_asr_offline_syntax(self,object: Dict):
-        """创建一个新的离线语法名称配置
+        """Create the configuration of a new offline grammar
 
         Args:
-            object:按照语法规则填写的一个dict。
+            object:dict that follows the grammar rules.
 
         Examples:
             e.g:
@@ -5444,11 +5444,11 @@ class Voice(object):
                 "rule": [
                             {
                                 "name": "ok",
-                                "value": "我想|我要|请|帮我|我想要|请帮我"
+                                "value": "I want|I need|please|help me|I would like|please help me"
                             }，
                             {
                                 "name": "hello",
-                                "value": "在不在|欢迎"
+                                "value": "are you there|welcome"
                             }
                         ],
                 "slot": [
@@ -5482,12 +5482,12 @@ class Voice(object):
         return res
 
     def update_voice_asr_offline_syntax(self,object: Dict):
-        """修改已有语法配置中的命令词和对应的返回值
+        """Change the command words of a grammar and their return values
 
-        可用于配置或添加新的离线命令词
+        Can be used to configure or add offline command words
 
         Args:
-            object(Dict):按照语法规则填写的一个dict。（其中的语法名称是需要修改内容的已有名称）
+            object(Dict):dict that follows the grammar rules (its grammar name is the existing one to change)
 
         Examples:
 
@@ -5496,11 +5496,11 @@ class Voice(object):
                     "rule": [
                                 {
                                     "name": "ok",
-                                    "value": "我想|我要|请|帮我|我想要|请帮我"
+                                    "value": "I want|I need|please|help me|I would like|please help me"
                                 }，
                                 {
                                     "name": "hello",
-                                    "value": "在不在|欢迎"
+                                    "value": "are you there|welcome"
                                 }
                             ],
                     "slot": [
@@ -5534,10 +5534,10 @@ class Voice(object):
         return res
 
     def get_voice_asr_offline_syntax_grammars(self):
-        """获取所有离线语法名称
+        """Get the names of all the offline grammars
 
         Note:
-            请注意系统默认的离线语法名称为defaut, 它不可以通过API来添加，删除以及修改。
+            The system's default one is called "defaut" and cannot be added, deleted or changed through the API.
 
         Returns:
             Dict:
@@ -5549,7 +5549,7 @@ class Voice(object):
                                             "name": "default"
                                         },
                                         {
-                                            "name": String 离线语法名称
+                                            "name": String offline grammar name
                                         }
                                     ]
                     }
@@ -5562,7 +5562,7 @@ class Voice(object):
 
     ################ NLP #############
     def stop_voice_nlp(self):
-        """停止语音识别服务
+        """Stop the speech recognition service
 
         Returns:
             Dict:
@@ -5581,7 +5581,7 @@ class Voice(object):
         return res
 
     def get_voice_nlp_state(self):
-        """获取语义理解工作状态
+        """Get the state of the speech understanding
 
         Returns:
             Dict:
@@ -5589,13 +5589,13 @@ class Voice(object):
      
                     {
                         code: 0,
-                        status:string  idle 非执行状态 run 正在运行
-                        timestamp:integer (int32)时间戳, Unix标准时间
+                        status:string  idle = not running, run = running
+                        timestamp:integer (int32) timestamp, Unix time
                         data:
                                                     {
-                                语音返回数据
+                                Data returned by the speech service
                             }
-                        msg: string提示信息
+                        msg: string message
                     }
 
         """
@@ -5610,13 +5610,13 @@ class Voice(object):
         return res
 
     def start_voice_nlp(self,continues=False, timestamp=0):
-        """开始语义理解
+        """Start the speech understanding
 
-        当语义理解(单次/多次)处于工作状态时，需要先停止当前的语义理解。
+        If it is already running (single or continuous) it has to be stopped first.
 
         Args:
-            continues:boolean是否进行连续语意识别, 布尔值, true 需要， false不需要, 默认为false
-            timestamp:integer (int32)时间戳, Unix标准时间
+            continues:boolean whether to recognise continuously, default false
+            timestamp:integer (int32) timestamp, Unix time
 
         Returns:
             Dict:
@@ -5637,15 +5637,15 @@ class Voice(object):
         return res
 
     def sync_do_voice_nlp_value(self):
-        """执行一次语义理解并获得返回结果(便利方法)
+        """Run the speech understanding once and return the result (convenience method)
 
         Returns:
             Dict:
             e.g::
 
                 {
-                    question:""#识别的内容
-                    answer:""  #回答的内容
+                    question:""# recognised text
+                    answer:""  # answer
                 }
 
         """
@@ -5665,21 +5665,21 @@ class Voice(object):
         return RobotAsrResult(res["data"]).retDict
 
     def sync_do_voice_nlp(self):
-        """执行一次语义理解并获得返回结果
+        """Run the speech understanding once and return the result
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
-                        status:string idle 非执行状态run 正在运行
-                        timestamp:integer (int32)时间戳, Unix标准时间
+                        code: integer (int32) return code, 0 = OK
+                        status:string idle = not running, run = running
+                        timestamp:integer (int32) timestamp, Unix time
                         data:
                             {
-                                语义理解返回内容数据
+                                Data returned by the speech understanding
                             }
-                        msg: string提示信息
+                        msg: string message
                     }
 
         """
@@ -5695,7 +5695,7 @@ class Voice(object):
 
     ################ TTS #############
     def stop_voice_tts(self):
-        """停止语音播报任务
+        """Stop the speech synthesis
 
         Returns:
             Dict:
@@ -5714,27 +5714,27 @@ class Voice(object):
         return res
 
     def get_voice_tts_state(self,timestamp: int = None):
-        """获取指定或者当前工作状态
+        """Get the state of a given task or of the current one
 
-        带时间戳为指定任务工作状态，如果无时间戳则当前任务。
+        With a timestamp, the state of that task; without it, the current one.
 
         Args:
-            timestamp(int64):时间戳
+            timestamp(int64): timestamp
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
+                        code: integer (int32) return code, 0 = OK
                         status: string
-                        当任务为语语音合成的时候，状态如下：idle 任务不存在,run 播放该段语音,build 正在合成该段语音,wait 处于等待执行状态
-                        timestamp: integer (int32)时间戳, Unix标准时间
+                        For speech synthesis: idle = no such task, run = playing, build = being synthesised, wait = queued
+                        timestamp: integer (int32) timestamp, Unix time
                         data:
                              {
-                                语音返回数据
+                                Data returned by the speech service
                             }
-                        msg:string提示信息
+                        msg:string message
                     }
 
         """
@@ -5749,14 +5749,14 @@ class Voice(object):
         return res
 
     def start_voice_tts(self,tts: str = "", interrupt: bool = True, timestamp: int = 0):
-        """开始语音合成任务
+        """Start a speech synthesis task
 
-        合成指定的语句并播放。当语音合成处于工作状态时可以接受新的语音合成任务.
+        Synthesises the text and plays it. New tasks are accepted while another one is running.
 
         Args:
-            tts(str):待合成的文字
-            interrupt(bool):是否可以被打断，默认为True
-            timestamp(int):时间戳, Unix标准时间
+            tts(str):text to synthesise
+            interrupt(bool):whether it can be interrupted, default True
+            timestamp(int): timestamp, Unix time
 
         Returns:
             Dict:
@@ -5777,26 +5777,26 @@ class Voice(object):
         return res
 
     def sync_do_tts(self,tts: str = "", interrupt: bool = True):
-        """执行语音合成任务,合成完成后返回
+        """Run a speech synthesis task and return when it finishes
 
         Args:
-            tts(str):待合成的文字
-            interrupt(bool):是否可以被打断，默认为True
+            tts(str):text to synthesise
+            interrupt(bool):whether it can be interrupted, default True
 
         Returns:
             Dict:
             e.g::
      
                     {
-                        code: integer (int32)返回码，0表示正常
+                        code: integer (int32) return code, 0 = OK
                         status: string
-                        当任务为语语音合成的时候，状态如下：idle 任务不存在,run 播放该段语音,build 正在合成该段语音,wait 处于等待执行状态
-                        timestamp: integer (int32)时间戳, Unix标准时间
+                        For speech synthesis: idle = no such task, run = playing, build = being synthesised, wait = queued
+                        timestamp: integer (int32) timestamp, Unix time
                         data:
                             {
-                                语音返回数据
+                                Data returned by the speech service
                             }
-                        msg:string提示信息
+                        msg:string message
                     }
 
         """
@@ -5843,7 +5843,7 @@ class Voice(object):
 ######## Yanshee control uKit2.0 API ##################################
 
 class ukit_controller:
-    """通过Yanshee机器人控制uKit2.0的接口类
+    """Interface to control uKit 2.0 from Yanshee
 
     """
 
@@ -5873,10 +5873,10 @@ class ukit_controller:
         return broadlist
 
     def creat_channel_to_ukit(self,port = 0):
-        """设置yanshee UDP广播通道的ukit端口号
+        """Set the uKit port of the UDP broadcast channel
 
         Args:
-            port(int):设置uKit2.0的广播监听端口号，0~100,默认为0，对应实际25880~25979端口
+            port(int):broadcast listening port of the uKit 2.0, 0-100, default 0; they are the real ports 25880-25979
 
         """
         port = port + 25880
@@ -5892,28 +5892,28 @@ class ukit_controller:
         self.udp_recv_socket.bind(self.recv_addr)
 
     def set_broadcast_ip(self,ip):
-        """设置yanshee UDP广播地址
+        """Set the UDP broadcast address
 
         Args:
-            ip(str):机器人广播地址
+            ip(str):broadcast address of the robot
 
         """
         self.send_ip = ip
 
     def set_recv_ip(self,ip):
-        """设置yanshee UDP广播接收地址
+        """Set the UDP broadcast receiving address
 
         Args:
-            ip(str):机器人广播接收地址
+            ip(str):broadcast receiving address of the robot
 
         """
         self.recv_ip = ip
 
     def send_msg_to_ukit(self,msg):
-        """发送UDP广播消息给ukit2.0
+        """Send a UDP broadcast message to the uKit 2.0
 
         Args:
-            msg(str):发送给uKit2.0的广播消息的内容
+            msg(str):content of the message for the uKit 2.0
 
         """
         print("send_msg_to_ukit: " + msg)
@@ -5923,22 +5923,22 @@ class ukit_controller:
         self.send_addr = (self.send_ip,self.port)
         data_msg = lib_send.lib_send_data_to_uKit(msg)
         print("send_data_to_ukit: " + data_msg)
-        #将每个十六进制都转成单独的bytes发给Ukit
+        # send every hexadecimal value to the uKit as separate bytes
         self.udp_send_socket.sendto(bytes.fromhex(data_msg), self.send_addr)
 
     def get_msg_from_ukit(self):
-        """接收UDP广播消息
+        """Receive a UDP broadcast message
 
         Returns:
-            recv_msg(str):接收到广播消息的内容
+            recv_msg(str):content of the message received
 
         """
         data, addr = self.udp_recv_socket.recvfrom(self.buffsize)
-        #解析接收到的数据帧
+        # parse the data frame received
         recv_msg = lib_send.lib_get_msg_from_uKit(data.hex())
         return recv_msg
     def close_channel_to_ukit(self):
-        """关闭yanshee UDP广播通道
+        """Close the UDP broadcast channel
 
         """
         self.udp_send_socket.close()
@@ -5988,7 +5988,7 @@ class ukit_controller:
     #print(touched)
     #result = False
     #hear = ""
-    #test = "你好"
+    #test = "hello"
     #try:
         # In Blockly we only grab first one, although our API support all slots
         #do_motion_gait_once(speed_v=3, speed_h=0, period=2, wave=False, steps=10)
@@ -6022,7 +6022,7 @@ class ukit_controller:
     #print(touched)
     #result = False
     #hear = ""
-    #test = "你好"
+    #test = "hello"
     #try:
         # In Blockly we only grab first one, although our API support all slots
         #do_motion_gait_once(speed_v=3, speed_h=0, period=2, wave=False, steps=10)
